@@ -1,0 +1,32 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "DODENA SOMA",
+        "description": "Eigene Datenbank dodena_soma und separaten Benutzer verwenden.",
+        "data": {
+          "host": "MariaDB-Server",
+          "port": "Port",
+          "username": "Datenbankbenutzer",
+          "password": "Passwort"
+        }
+      },
+      "reconfigure": {
+        "title": "Zugangsdaten",
+        "data": {
+          "username": "Datenbankbenutzer",
+          "password": "Passwort"
+        }
+      }
+    },
+    "error": {
+      "missing_driver": "MariaDB-Treiber fehlt.",
+      "unsafe_database": "Unsichere oder fremde Datenbank.",
+      "cannot_connect": "Verbindung fehlgeschlagen."
+    },
+    "abort": {
+      "already_configured": "Bereits eingerichtet.",
+      "reconfigure_successful": "Zugangsdaten aktualisiert."
+    }
+  }
+}

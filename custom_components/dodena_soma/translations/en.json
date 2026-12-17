@@ -1,0 +1,32 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "DODENA SOMA",
+        "description": "Use a dedicated dodena_soma database and account.",
+        "data": {
+          "host": "MariaDB host",
+          "port": "Port",
+          "username": "Database user",
+          "password": "Password"
+        }
+      },
+      "reconfigure": {
+        "title": "Credentials",
+        "data": {
+          "username": "Database user",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "missing_driver": "MariaDB driver missing.",
+      "unsafe_database": "Unsafe or foreign database.",
+      "cannot_connect": "Connection failed."
+    },
+    "abort": {
+      "already_configured": "Already configured.",
+      "reconfigure_successful": "Credentials updated."
+    }
+  }
+}
