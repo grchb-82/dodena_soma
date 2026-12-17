@@ -1,0 +1,4 @@
+{% set r=state_attr('sensor.fitness_recovery_auswertung','report') or {} %}
+**Bewertung:** {% if r.get('source') == 'archiv' %}Bestätigte Nacht vom {{ r.date }}{% elif r.get('source') == 'live' %}Vorläufige Garmin-Livewerte (Datum unbestätigt){% else %}Keine vollständigen Garmin-Schlafdaten{% endif %}.
+
+Datenabdeckung: Recovery-Modell. Livewerte vor Archivierung prüfen.

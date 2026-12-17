@@ -1,0 +1,17 @@
+{% set m=state_attr('sensor.fitness_garmin_kalibrierung','model') or {} %}
+{% set r=state_attr('sensor.fitness_garmin_vergleich','result') or {} %}
+**Lernstatus:** {{ {'learning':'Lernphase (mindestens 30 Nächte)','variation':'Zu geringe Streuung der Trainingsdaten','rejected':'Validierung nicht bestanden','validated':'Validierung bestanden'}.get(m.get('status'),'Warte auf Daten') }}
+
+Gültige Vergleichsnächte: **{{ m.get('n',0) }}** / 30 (Mindestanzahl).
+
+{% if m.get('test_n') %}Training: {{ m.get('train_n') }} · Test: {{ m.get('test_n') }} Nächte.{% endif %}
+
+{% if m.get('test_mae') is not none %}Mittlerer absoluter Testfehler: **{{ m.test_mae }} Punkte** · untrainiertes Modell {{ m.baseline_mae }} · konstanter Trainingsmittelwert {{ m.mean_mae }}.{% endif %}
+
+{% if r.get('weight') is not none %}Aktiver Dauereinfluss: {{ r.weight }} % · Kurvenexponent: {{ r.gamma }} · {{ 'gelernt' if r.learned else 'vorläufig' }}.{% endif %}
+
+{% if m.get('accepted') %}Gelernte Gewichte innerhalb der Qualitätskomponente (Schlafphasen / Stress / Kontinuität): {{ (m.profile[0]*100)|round(0) }} / {{ (m.profile[1]*100)|round(0) }} / {{ (m.profile[2]*100)|round(0) }} %. Modell-Offset: {{ m.bias|round(1) }} Punkte.{% endif %}
+
+Modus: {{ 'Unabhängige Schätzung' if r.get('mode')=='independent' else 'Garmin-Original + Zielkorrektur' }}.
+
+Vergleichsziel = Modellannahme. Sleep Coach: kommende Nacht. HFV/Ruhepuls separat.

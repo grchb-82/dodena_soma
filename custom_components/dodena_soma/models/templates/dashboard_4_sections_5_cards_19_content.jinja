@@ -1,0 +1,9 @@
+{% set m=state_attr('sensor.fitness_bb_modell','result') or {} %}
+**Persönliche Body Battery:** 5–100 · modellierte Ladung, keine zusätzliche gemessene Erholung.
+
+**Datenbasis:** {{ {'identisch':'Gleiches Ziel','archiv':'Bestätigte Nacht','live_vorlaeufig':'Vorläufige Livewerte','garmin_fallback':'Garmin unverändert – kein aktueller Nachtgewinn'}.get(m.get('source'),'Noch keine Daten') }}. Kapazität am Schlafende: {{ 'berücksichtigt' if m.get('capacity_verified') else 'nicht verifiziert' }}.
+
+{% set r=state_attr('sensor.fitness_recovery_auswertung','report') or {} %}{% set b=r.get('battery',{}) %}
+**Referenz:** {{ b.get('n',0) }} vergleichbare Nächte. Start/Ende: {{ b.get('start') if b.get('start') is not none else '–' }} / {{ b.get('end') if b.get('end') is not none else '–' }} Punkte.
+
+Energieindex: relative Laderate. Nächte mit Endstand ≥95 ausgeschlossen. Persönliche Tagesextrema: seit Mitternacht beobachtet.

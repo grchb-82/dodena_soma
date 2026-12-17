@@ -1,0 +1,78 @@
+{
+  "sensor": [
+    {
+      "name": "Fitness Skelettmuskelmasse geschaetzt",
+      "unique_id": "fitness_skelettmuskelmasse_geschaetzt",
+      "default_entity_id": "sensor.fitness_skelettmuskelmasse_geschaetzt",
+      "unit_of_measurement": "kg",
+      "state_class": "measurement",
+      "icon": "mdi:arm-flex",
+      "device_class": "weight",
+      "availability": {
+        "$template": "group_11_sensor_0_availability.jinja"
+      },
+      "state": {
+        "$template": "group_11_sensor_0_state.jinja"
+      }
+    },
+    {
+      "name": "Fitness Skelettmuskelanteil geschaetzt",
+      "unique_id": "fitness_skelettmuskelanteil_geschaetzt",
+      "default_entity_id": "sensor.fitness_skelettmuskelanteil_geschaetzt",
+      "unit_of_measurement": "%",
+      "state_class": "measurement",
+      "icon": "mdi:percent",
+      "availability": {
+        "$template": "group_11_sensor_1_availability.jinja"
+      },
+      "state": {
+        "$template": "group_11_sensor_1_state.jinja"
+      }
+    },
+    {
+      "name": "Fitness Uebrige Weichteile geschaetzt",
+      "unique_id": "fitness_uebrige_weichteile_geschaetzt",
+      "default_entity_id": "sensor.fitness_uebrige_weichteile_geschaetzt",
+      "unit_of_measurement": "kg",
+      "state_class": "measurement",
+      "icon": "mdi:human",
+      "device_class": "weight",
+      "availability": {
+        "$template": "group_11_sensor_2_availability.jinja"
+      },
+      "state": {
+        "$template": "group_11_sensor_2_state.jinja"
+      }
+    },
+    {
+      "name": "Fitness Koerpermodell Knochenmasse",
+      "unique_id": "fitness_koerpermodell_knochenmasse",
+      "default_entity_id": "sensor.fitness_koerpermodell_knochenmasse",
+      "unit_of_measurement": "kg",
+      "state_class": "measurement",
+      "icon": "mdi:bone",
+      "device_class": "weight",
+      "availability": {
+        "$template": "group_11_sensor_3_availability.jinja"
+      },
+      "state": {
+        "$template": "group_11_sensor_3_state.jinja"
+      }
+    },
+    {
+      "name": "Fitness Koerpermodell Fettmasse",
+      "unique_id": "fitness_koerpermodell_fettmasse",
+      "default_entity_id": "sensor.fitness_koerpermodell_fettmasse",
+      "unit_of_measurement": "kg",
+      "state_class": "measurement",
+      "icon": "mdi:scale-bathroom",
+      "device_class": "weight",
+      "availability": {
+        "$template": "group_11_sensor_4_availability.jinja"
+      },
+      "state": {
+        "$template": "group_11_sensor_4_state.jinja"
+      }
+    }
+  ]
+}

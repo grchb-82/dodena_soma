@@ -1,0 +1,6 @@
+{% set enabled = trigger.id in ['manual','yesterday_manual'] or is_state('input_boolean.fitness_recovery_tagesauto','on') %}
+{% if yesterday %}
+  {{ enabled and (trigger.id == 'yesterday_manual' or (now().hour >= 10 and yesterday_fresh)) and bb_charge is not none and bb_drain is not none and bb_min is not none and bb_max is not none and bb_min <= bb_max }}
+{% else %}
+  {{ enabled and [steps,active_min,vigorous_min,stress,drain,training_load,bb_charge,bb_drain,bb_min,bb_max]|reject('none')|list|count>0 }}
+{% endif %}

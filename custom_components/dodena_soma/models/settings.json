@@ -1,0 +1,285 @@
+{
+  "input_number.fitness_profil_koerpergroesse": {
+    "kind": "input_number",
+    "name": "Körpergröße",
+    "icon": "mdi:human-male-height",
+    "min": 100,
+    "max": 220,
+    "step": 0.5,
+    "unit_of_measurement": "cm",
+    "mode": "box",
+    "default": null
+  },
+  "input_number.fitness_schlafziel": {
+    "kind": "input_number",
+    "name": "Persönliches Schlafziel",
+    "icon": "mdi:target",
+    "min": 4,
+    "max": 12,
+    "step": 0.25,
+    "unit_of_measurement": "h",
+    "mode": "box",
+    "default": 6
+  },
+  "input_number.fitness_recovery_referenz_tage": {
+    "kind": "input_number",
+    "name": "Kurzzeitreferenz",
+    "min": 7,
+    "max": 60,
+    "step": 1,
+    "mode": "box",
+    "unit_of_measurement": "d",
+    "default": 30
+  },
+  "input_number.fitness_recovery_langzeit_tage": {
+    "kind": "input_number",
+    "name": "Langzeitreferenz",
+    "min": 30,
+    "max": 90,
+    "step": 1,
+    "mode": "box",
+    "unit_of_measurement": "d",
+    "default": 90
+  },
+  "input_number.fitness_recovery_min_naechte": {
+    "kind": "input_number",
+    "name": "Mindestanzahl Referenznächte",
+    "min": 3,
+    "max": 30,
+    "step": 1,
+    "mode": "box",
+    "default": 14
+  },
+  "input_number.fitness_recovery_gewicht_dauer": {
+    "kind": "input_number",
+    "name": "Gewicht Schlafdauer",
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "mode": "box",
+    "unit_of_measurement": "%",
+    "default": 25
+  },
+  "input_number.fitness_recovery_gewicht_phasen": {
+    "kind": "input_number",
+    "name": "Gewicht Schlafphasen",
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "mode": "box",
+    "unit_of_measurement": "%",
+    "default": 15
+  },
+  "input_number.fitness_recovery_gewicht_regeneration": {
+    "kind": "input_number",
+    "name": "Gewicht Regeneration",
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "mode": "box",
+    "unit_of_measurement": "%",
+    "default": 30
+  },
+  "input_number.fitness_recovery_gewicht_kontinuitaet": {
+    "kind": "input_number",
+    "name": "Gewicht Schlafkontinuität",
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "mode": "box",
+    "unit_of_measurement": "%",
+    "default": 15
+  },
+  "input_number.fitness_recovery_gewicht_rhythmus": {
+    "kind": "input_number",
+    "name": "Gewicht Regelmäßigkeit",
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "mode": "box",
+    "unit_of_measurement": "%",
+    "default": 5
+  },
+  "input_number.fitness_recovery_gewicht_wohlbefinden": {
+    "kind": "input_number",
+    "name": "Gewicht Wohlbefinden",
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "mode": "box",
+    "unit_of_measurement": "%",
+    "default": 10
+  },
+  "input_number.fitness_recovery_morgen": {
+    "kind": "input_number",
+    "name": "Morgendliches Wohlbefinden (1–10)",
+    "min": 1,
+    "max": 10,
+    "step": 1,
+    "mode": "box",
+    "default": 5
+  },
+  "input_number.fitness_recovery_wachheit": {
+    "kind": "input_number",
+    "name": "Tageswachheit (1–10)",
+    "min": 1,
+    "max": 10,
+    "step": 1,
+    "mode": "box",
+    "default": 5
+  },
+  "input_number.fitness_recovery_kalibrierung_vergleichsziel": {
+    "kind": "input_number",
+    "name": "Garmin-Vergleichsziel (Modellannahme)",
+    "min": 4,
+    "max": 12,
+    "step": 0.25,
+    "mode": "box",
+    "unit_of_measurement": "h",
+    "default": 8
+  },
+  "input_number.fitness_recovery_kalibrierung_dauergewicht": {
+    "kind": "input_number",
+    "name": "Vorläufiger Einfluss Schlafdauer",
+    "min": 0,
+    "max": 100,
+    "step": 5,
+    "mode": "box",
+    "unit_of_measurement": "%",
+    "default": 25
+  },
+  "input_boolean.fitness_recovery_auto": {
+    "kind": "input_boolean",
+    "name": "Nächte automatisch archivieren",
+    "default": false
+  },
+  "input_boolean.fitness_recovery_manuelle_zeiten": {
+    "kind": "input_boolean",
+    "name": "Manuelle Schlafzeiten beim Speichern verwenden",
+    "default": false
+  },
+  "input_boolean.fitness_recovery_tagesauto": {
+    "kind": "input_boolean",
+    "name": "Tagesdaten und Garmin-Vortag automatisch archivieren",
+    "default": false
+  },
+  "input_boolean.fitness_recovery_kalibrierung_unabhaengig": {
+    "kind": "input_boolean",
+    "name": "Persönlichen Score unabhängig schätzen (nach Validierung)",
+    "default": false
+  },
+  "input_text.fitness_recovery_aufwach_entitaet": {
+    "kind": "input_text",
+    "name": "Quelle tatsächliches Aufwachdatum / Aufwachzeit (sensor.*)",
+    "max": 128,
+    "mode": "text",
+    "default": ""
+  },
+  "input_text.fitness_recovery_einschlaf_entitaet": {
+    "kind": "input_text",
+    "name": "Quelle tatsächliche Einschlafzeit (sensor.*)",
+    "max": 128,
+    "mode": "text",
+    "default": ""
+  },
+  "input_text.fitness_recovery_hrv_entitaet": {
+    "kind": "input_text",
+    "name": "Quelle nächtliche Durchschnitts-HFV (optional)",
+    "max": 128,
+    "mode": "text",
+    "default": "sensor.garmin_connect_hrv_last_night_average"
+  },
+  "input_text.fitness_recovery_bb_start_entitaet": {
+    "kind": "input_text",
+    "name": "Body Battery bei Schlafbeginn (optional)",
+    "max": 128,
+    "mode": "text",
+    "default": ""
+  },
+  "input_text.fitness_recovery_bb_ende_entitaet": {
+    "kind": "input_text",
+    "name": "Body Battery bei Schlafende (optional)",
+    "max": 128,
+    "mode": "text",
+    "default": ""
+  },
+  "input_text.fitness_recovery_bb_drain_entitaet": {
+    "kind": "input_text",
+    "name": "Quelle Body Battery Tagesentladung (optional)",
+    "max": 128,
+    "mode": "text",
+    "default": ""
+  },
+  "input_text.fitness_recovery_traininglast_entitaet": {
+    "kind": "input_text",
+    "name": "Quelle tatsächliche Tages-Trainingslast (optional)",
+    "max": 128,
+    "mode": "text",
+    "default": ""
+  },
+  "input_select.fitness_profil_tanita_koerpertyp": {
+    "kind": "input_select",
+    "name": "Tanita Körperbauwert",
+    "icon": "mdi:human",
+    "options": [
+      "5 – Standard",
+      "1 – Wenig Muskelmasse, viel Fett",
+      "2 – Durchschnittliche Muskelmasse, viel Fett",
+      "3 – Viel Muskelmasse, viel Fett",
+      "4 – Wenig Muskelmasse, mittlerer Fettanteil",
+      "6 – Viel Muskelmasse, mittlerer Fettanteil",
+      "7 – Wenig Muskelmasse, wenig Fett",
+      "8 – Durchschnittliche Muskelmasse, wenig Fett",
+      "9 – Viel Muskelmasse, wenig Fett"
+    ],
+    "default": "5 – Standard"
+  },
+  "input_datetime.fitness_profil_geburtstag": {
+    "kind": "input_datetime",
+    "name": "Geburtsdatum",
+    "icon": "mdi:cake-variant",
+    "has_date": true,
+    "has_time": false,
+    "default": ""
+  },
+  "input_datetime.fitness_recovery_manuell_einschlafen": {
+    "kind": "input_datetime",
+    "name": "Tatsächliche Einschlafzeit (manuell)",
+    "has_date": true,
+    "has_time": true,
+    "default": ""
+  },
+  "input_datetime.fitness_recovery_manuell_aufwachen": {
+    "kind": "input_datetime",
+    "name": "Tatsächliche Aufwachzeit (manuell)",
+    "has_date": true,
+    "has_time": true,
+    "default": ""
+  },
+  "input_select.fitness_profil_referenz": {
+    "kind": "input_select",
+    "name": "Referenzmodell",
+    "options": [
+      "Nicht festgelegt",
+      "Männlich (RD-545 / Lee)"
+    ],
+    "default": "Nicht festgelegt"
+  },
+  "input_boolean.fitness_soma_publish": {
+    "kind": "input_boolean",
+    "name": "Gesundheitswerte als HA-Sensoren veröffentlichen",
+    "default": false
+  },
+  "input_text.fitness_soma_garmin_weight": {
+    "kind": "input_text",
+    "name": "Garmin Gewichts-Entität (Upload-Ziel)",
+    "default": "",
+    "max": 128
+  },
+  "input_text.fitness_soma_yazio_entry": {
+    "kind": "input_text",
+    "name": "YAZIO Config Entry ID (Upload-Ziel)",
+    "default": "",
+    "max": 128
+  }
+}

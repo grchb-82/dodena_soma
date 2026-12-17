@@ -1,0 +1,3 @@
+Zuerst Nacht archivieren, danach Rückmeldungen speichern (1–10).
+
+{% set rows=state_attr('sensor.fitness_schlafarchiv','rows') or [] %}{% set n=rows[-1] if rows else none %}Letzte gespeicherte Nacht: {{ n[0] if n else '–' }} · morgens {{ n[20] if n and n[20] is not none else '–' }} · tagsüber {{ n[21] if n and n[21] is not none else '–' }}.

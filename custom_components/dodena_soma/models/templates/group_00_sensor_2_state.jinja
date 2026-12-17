@@ -1,0 +1,2 @@
+{{ (states('sensor.total_sleep_duration') | float(0)
+     - states('input_number.fitness_schlafziel') | float(0) * 60) | round(0) | int }}

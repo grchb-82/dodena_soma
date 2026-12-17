@@ -1,0 +1,53 @@
+{
+  "sensor": [
+    {
+      "name": "Persönlicher Sleep Score (Garmin-kalibriert)",
+      "unique_id": "fitness_recovery_score_kalibriert_v4",
+      "default_entity_id": "sensor.fitness_recovery_score_kalibriert",
+      "state_class": "measurement",
+      "availability": "{{ is_number((state_attr('sensor.fitness_garmin_vergleich','result') or {}).get('personal')) }}",
+      "state": "{{ (state_attr('sensor.fitness_garmin_vergleich','result') or {}).get('personal') }}"
+    },
+    {
+      "name": "Garmin-Näherung (unabhängig)",
+      "unique_id": "fitness_garmin_naeherung_v4",
+      "default_entity_id": "sensor.fitness_garmin_naeherung",
+      "state_class": "measurement",
+      "availability": "{{ is_number((state_attr('sensor.fitness_garmin_vergleich','result') or {}).get('estimate')) }}",
+      "state": "{{ (state_attr('sensor.fitness_garmin_vergleich','result') or {}).get('estimate') }}"
+    },
+    {
+      "name": "Garmin-Näherung Abweichung",
+      "unique_id": "fitness_garmin_abweichung_v4",
+      "default_entity_id": "sensor.fitness_garmin_abweichung",
+      "state_class": "measurement",
+      "availability": "{{ is_number((state_attr('sensor.fitness_garmin_vergleich','result') or {}).get('error')) }}",
+      "state": "{{ (state_attr('sensor.fitness_garmin_vergleich','result') or {}).get('error') }}"
+    },
+    {
+      "name": "Schlafziel-Korrektur",
+      "unique_id": "fitness_garmin_zielkorrektur_v4",
+      "default_entity_id": "sensor.fitness_garmin_zielkorrektur",
+      "state_class": "measurement",
+      "availability": "{{ is_number((state_attr('sensor.fitness_garmin_vergleich','result') or {}).get('delta')) }}",
+      "state": "{{ (state_attr('sensor.fitness_garmin_vergleich','result') or {}).get('delta') }}"
+    },
+    {
+      "name": "Garmin Vergleich Original (bewertete Nacht)",
+      "unique_id": "fitness_garmin_original_nacht_v4",
+      "default_entity_id": "sensor.fitness_garmin_original_nacht",
+      "state_class": "measurement",
+      "availability": "{{ is_number((state_attr('sensor.fitness_garmin_vergleich','result') or {}).get('original')) }}",
+      "state": "{{ (state_attr('sensor.fitness_garmin_vergleich','result') or {}).get('original') }}"
+    },
+    {
+      "name": "Garmin Schlafcoach Bedarf kommende Nacht",
+      "unique_id": "fitness_garmin_schlafbedarf_v4",
+      "default_entity_id": "sensor.fitness_garmin_schlafbedarf",
+      "state_class": "measurement",
+      "availability": "{{ is_number((state_attr('sensor.fitness_garmin_vergleich','result') or {}).get('sleep_need')) }}",
+      "state": "{{ (state_attr('sensor.fitness_garmin_vergleich','result') or {}).get('sleep_need') }}",
+      "unit_of_measurement": "min"
+    }
+  ]
+}

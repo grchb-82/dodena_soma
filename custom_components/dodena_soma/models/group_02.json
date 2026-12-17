@@ -1,0 +1,15 @@
+{
+  "sensor": [
+    {
+      "name": "Fitness Recovery Live Vorschau",
+      "unique_id": "fitness_recovery_live_preview_v3",
+      "default_entity_id": "sensor.fitness_recovery_live_vorschau",
+      "state": "{{ now().date().isoformat() }}",
+      "attributes": {
+        "row": {
+          "$template": "group_02_sensor_0_attributes_row.jinja"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{% set r=state_attr('sensor.fitness_recovery_auswertung','report') or {} %}
+{% set refs=r.get('refs',{}) %}
+**Persönlicher mittlerer Bereich (25.–75. Perzentil, Kurzzeit):**
+
+{% for k,l in [('hrv','HFV (ms)'),('rhr','Ruhepuls (bpm)'),('sleep_hr','Schlafpuls (bpm)'),('resp','Atmung (/min)')] %}
+{% set v=refs.get(k,{}) %}
+- {{ l }}: {% if v.get('q25') is not none %}{{ v.q25 }}–{{ v.q75 }}{% else %}Noch keine Referenz{% endif %}
+{% endfor %}
+
+Statistischer, kein medizinischer Referenzbereich.

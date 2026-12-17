@@ -1,0 +1,83 @@
+{
+  "triggers": [
+    {
+      "trigger": "time",
+      "at": "23:45:00",
+      "id": "automatic"
+    },
+    {
+      "trigger": "event",
+      "event_type": "fitness_recovery_tag_bestaetigt",
+      "id": "manual"
+    },
+    {
+      "trigger": "time_pattern",
+      "hours": "*",
+      "minutes": "15",
+      "id": "yesterday_auto"
+    },
+    {
+      "trigger": "event",
+      "event_type": "fitness_recovery_bb_vortag_bestaetigt",
+      "id": "yesterday_manual"
+    }
+  ],
+  "actions": [
+    {
+      "variables": {
+        "yesterday": "{{ trigger.id in ['yesterday_auto','yesterday_manual'] }}",
+        "date": "{{ (now().date() - timedelta(days=1 if trigger.id in ['yesterday_auto','yesterday_manual'] else 0)).isoformat() }}",
+        "cutoff": "{{ (now().date() - timedelta(days=90)).isoformat() }}",
+        "steps": "{% set x=states('sensor.total_steps')|float(none) %} {{ x|round(2) if x is not none and 0<=x<=200000 else none }}",
+        "active_min": "{% set x=states('sensor.active_time')|float(none) %} {{ x|round(2) if x is not none and 0<=x<=1440 else none }}",
+        "vigorous_min": "{% set x=states('sensor.vigorous_intensity')|float(none) %} {{ x|round(2) if x is not none and 0<=x<=1440 else none }}",
+        "stress": "{% set x=states('sensor.avg_stress_level')|float(none) %} {{ x|round(2) if x is not none and 0<=x<=100 else none }}",
+        "drain": {
+          "$template": "group_05_actions_0_variables_drain.jinja"
+        },
+        "training_load": {
+          "$template": "group_05_actions_0_variables_training_load.jinja"
+        },
+        "bb_charge": {
+          "$template": "group_05_actions_0_variables_bb_charge.jinja"
+        },
+        "bb_drain": {
+          "$template": "group_05_actions_0_variables_bb_drain.jinja"
+        },
+        "bb_min": {
+          "$template": "group_05_actions_0_variables_bb_min.jinja"
+        },
+        "bb_max": {
+          "$template": "group_05_actions_0_variables_bb_max.jinja"
+        },
+        "bb_pmin": "{{ states('sensor.fitness_bb_tagesminimum')|float(none) if not yesterday and state_attr('sensor.fitness_bb_tagesminimum','datum') == date else none }}",
+        "bb_pmax": "{{ states('sensor.fitness_bb_tagesmaximum')|float(none) if not yesterday and state_attr('sensor.fitness_bb_tagesmaximum','datum') == date else none }}",
+        "yesterday_fresh": {
+          "$template": "group_05_actions_0_variables_yesterday_fresh.jinja"
+        }
+      }
+    },
+    {
+      "variables": {
+        "valid": {
+          "$template": "group_05_actions_1_variables_valid.jinja"
+        }
+      }
+    }
+  ],
+  "sensor": [
+    {
+      "name": "Fitness Recovery Tagesarchiv",
+      "unique_id": "fitness_recovery_daily_archive_v2",
+      "default_entity_id": "sensor.fitness_recovery_tagesarchiv",
+      "icon": "mdi:calendar-clock",
+      "state": "{% set prev=this.state %} {{ ([prev,date]|max) if valid and prev not in ['unknown','unavailable','leer'] else date if valid else prev if prev not in ['unknown','unavailable'] else 'leer' }}",
+      "attributes": {
+        "columns": "{{ ['date','steps','active_min','vigorous_min','stress','drain','training_load','bb_charge','bb_drain','bb_min','bb_max','bb_personal_min','bb_personal_max','bb_source'] }}",
+        "rows": {
+          "$template": "group_05_sensor_0_attributes_rows.jinja"
+        }
+      }
+    }
+  ]
+}

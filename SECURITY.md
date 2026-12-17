@@ -1,0 +1,3 @@
+# Security
+
+SOMA contains private health information. Restrict its panel to trusted Home Assistant administrators. Use a separate MariaDB account scoped exclusively to `dodena_soma`. Protect Home Assistant and database backups, use a trusted network and TLS where applicable, and keep the local Tanita webhook token secret. Never publish configuration entries, database dumps, webhook URLs, or health measurements in issue reports. Optional HA sensor publishing changes the exposure of derived health metrics. Review permissions before enabling it. For security concerns use the repository owner's private contact channel where available.

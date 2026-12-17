@@ -1,0 +1,146 @@
+{
+  "sensor": [
+    {
+      "name": "Persönlicher Sleep Score",
+      "unique_id": "fitness_recovery_score_v2",
+      "default_entity_id": "sensor.fitness_recovery_score",
+      "icon": "mdi:weather-night",
+      "state_class": "measurement",
+      "availability": "{{ is_number((state_attr('sensor.fitness_recovery_auswertung','report') or {}).get('score')) }}",
+      "state": "{{ (state_attr('sensor.fitness_recovery_auswertung','report') or {}).get('score') }}"
+    },
+    {
+      "name": "Bewertungsabdeckung",
+      "unique_id": "fitness_recovery_abdeckung_v2",
+      "default_entity_id": "sensor.fitness_recovery_abdeckung",
+      "icon": "mdi:chart-line",
+      "unit_of_measurement": "%",
+      "state_class": "measurement",
+      "availability": "{{ is_number((state_attr('sensor.fitness_recovery_auswertung','report') or {}).get('coverage')) }}",
+      "state": "{{ (state_attr('sensor.fitness_recovery_auswertung','report') or {}).get('coverage') }}"
+    },
+    {
+      "name": "Schlafdauer Score",
+      "unique_id": "fitness_recovery_score_dauer_v2",
+      "default_entity_id": "sensor.fitness_recovery_score_dauer",
+      "icon": "mdi:chart-line",
+      "state_class": "measurement",
+      "availability": "{{ is_number((state_attr('sensor.fitness_recovery_auswertung','report') or {}).get('scores', {}).get('dauer')) }}",
+      "state": "{{ (state_attr('sensor.fitness_recovery_auswertung','report') or {}).get('scores', {}).get('dauer') }}"
+    },
+    {
+      "name": "Schlafphasen Score",
+      "unique_id": "fitness_recovery_score_phasen_v2",
+      "default_entity_id": "sensor.fitness_recovery_score_phasen",
+      "icon": "mdi:chart-line",
+      "state_class": "measurement",
+      "availability": "{{ is_number((state_attr('sensor.fitness_recovery_auswertung','report') or {}).get('scores', {}).get('phasen')) }}",
+      "state": "{{ (state_attr('sensor.fitness_recovery_auswertung','report') or {}).get('scores', {}).get('phasen') }}"
+    },
+    {
+      "name": "Regeneration Score",
+      "unique_id": "fitness_recovery_score_regeneration_v2",
+      "default_entity_id": "sensor.fitness_recovery_score_regeneration",
+      "icon": "mdi:chart-line",
+      "state_class": "measurement",
+      "availability": "{{ is_number((state_attr('sensor.fitness_recovery_auswertung','report') or {}).get('scores', {}).get('regeneration')) }}",
+      "state": "{{ (state_attr('sensor.fitness_recovery_auswertung','report') or {}).get('scores', {}).get('regeneration') }}"
+    },
+    {
+      "name": "Schlafkontinuität Score",
+      "unique_id": "fitness_recovery_score_kontinuitaet_v2",
+      "default_entity_id": "sensor.fitness_recovery_score_kontinuitaet",
+      "icon": "mdi:chart-line",
+      "state_class": "measurement",
+      "availability": "{{ is_number((state_attr('sensor.fitness_recovery_auswertung','report') or {}).get('scores', {}).get('kontinuitaet')) }}",
+      "state": "{{ (state_attr('sensor.fitness_recovery_auswertung','report') or {}).get('scores', {}).get('kontinuitaet') }}"
+    },
+    {
+      "name": "Schlafregelmäßigkeit Score",
+      "unique_id": "fitness_recovery_score_rhythmus_v2",
+      "default_entity_id": "sensor.fitness_recovery_score_rhythmus",
+      "icon": "mdi:chart-line",
+      "state_class": "measurement",
+      "availability": "{{ is_number((state_attr('sensor.fitness_recovery_auswertung','report') or {}).get('scores', {}).get('rhythmus')) }}",
+      "state": "{{ (state_attr('sensor.fitness_recovery_auswertung','report') or {}).get('scores', {}).get('rhythmus') }}"
+    },
+    {
+      "name": "Wohlbefinden Score",
+      "unique_id": "fitness_recovery_score_wohlbefinden_v2",
+      "default_entity_id": "sensor.fitness_recovery_score_wohlbefinden",
+      "icon": "mdi:chart-line",
+      "state_class": "measurement",
+      "availability": "{{ is_number((state_attr('sensor.fitness_recovery_auswertung','report') or {}).get('scores', {}).get('wohlbefinden')) }}",
+      "state": "{{ (state_attr('sensor.fitness_recovery_auswertung','report') or {}).get('scores', {}).get('wohlbefinden') }}"
+    },
+    {
+      "name": "Body Battery Nachtgewinn",
+      "unique_id": "fitness_recovery_bb_gain_v2",
+      "default_entity_id": "sensor.fitness_recovery_bb_gain",
+      "icon": "mdi:battery-charging",
+      "unit_of_measurement": "Pkt.",
+      "state_class": "measurement",
+      "availability": "{{ is_number((state_attr('sensor.fitness_recovery_auswertung','report') or {}).get('battery', {}).get('gain')) }}",
+      "state": "{{ (state_attr('sensor.fitness_recovery_auswertung','report') or {}).get('battery', {}).get('gain') }}"
+    },
+    {
+      "name": "Body Battery Laderate",
+      "unique_id": "fitness_recovery_bb_rate_v2",
+      "default_entity_id": "sensor.fitness_recovery_bb_rate",
+      "icon": "mdi:battery-charging",
+      "unit_of_measurement": "Pkt./h",
+      "state_class": "measurement",
+      "availability": "{{ is_number((state_attr('sensor.fitness_recovery_auswertung','report') or {}).get('battery', {}).get('rate')) }}",
+      "state": "{{ (state_attr('sensor.fitness_recovery_auswertung','report') or {}).get('battery', {}).get('rate') }}"
+    },
+    {
+      "name": "Body Battery Referenzrate",
+      "unique_id": "fitness_recovery_bb_reference_v2",
+      "default_entity_id": "sensor.fitness_recovery_bb_reference",
+      "icon": "mdi:battery-charging",
+      "unit_of_measurement": "Pkt./h",
+      "state_class": "measurement",
+      "availability": "{{ is_number((state_attr('sensor.fitness_recovery_auswertung','report') or {}).get('battery', {}).get('reference')) }}",
+      "state": "{{ (state_attr('sensor.fitness_recovery_auswertung','report') or {}).get('battery', {}).get('reference') }}"
+    },
+    {
+      "name": "Persönliche Ladeeffizienz",
+      "unique_id": "fitness_recovery_bb_efficiency_v2",
+      "default_entity_id": "sensor.fitness_recovery_bb_efficiency",
+      "icon": "mdi:battery-charging",
+      "unit_of_measurement": "%",
+      "state_class": "measurement",
+      "availability": "{{ is_number((state_attr('sensor.fitness_recovery_auswertung','report') or {}).get('battery', {}).get('efficiency')) }}",
+      "state": "{{ (state_attr('sensor.fitness_recovery_auswertung','report') or {}).get('battery', {}).get('efficiency') }}"
+    },
+    {
+      "name": "Persönlicher Energieindex",
+      "unique_id": "fitness_recovery_bb_index_v2",
+      "default_entity_id": "sensor.fitness_recovery_bb_index",
+      "icon": "mdi:battery-charging",
+      "state_class": "measurement",
+      "availability": "{{ is_number((state_attr('sensor.fitness_recovery_auswertung','report') or {}).get('battery', {}).get('index')) }}",
+      "state": "{{ (state_attr('sensor.fitness_recovery_auswertung','report') or {}).get('battery', {}).get('index') }}"
+    },
+    {
+      "name": "Body Battery Ziel-Hochrechnung",
+      "unique_id": "fitness_recovery_bb_projection_v2",
+      "default_entity_id": "sensor.fitness_recovery_bb_projection",
+      "icon": "mdi:battery-charging",
+      "unit_of_measurement": "Pkt.",
+      "state_class": "measurement",
+      "availability": "{{ is_number((state_attr('sensor.fitness_recovery_auswertung','report') or {}).get('battery', {}).get('projection')) }}",
+      "state": "{{ (state_attr('sensor.fitness_recovery_auswertung','report') or {}).get('battery', {}).get('projection') }}"
+    },
+    {
+      "name": "Body Battery Vergleichsgewinn 8 Stunden",
+      "unique_id": "fitness_recovery_bb_equiv8_v2",
+      "default_entity_id": "sensor.fitness_recovery_bb_equiv8",
+      "icon": "mdi:battery-charging",
+      "unit_of_measurement": "Pkt.",
+      "state_class": "measurement",
+      "availability": "{{ is_number((state_attr('sensor.fitness_recovery_auswertung','report') or {}).get('battery', {}).get('equiv8')) }}",
+      "state": "{{ (state_attr('sensor.fitness_recovery_auswertung','report') or {}).get('battery', {}).get('equiv8') }}"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "sensor": [
+    {
+      "name": "Fitness Schlafzielerreichung",
+      "unique_id": "fitness_personal_sleep_goal_percent_v1",
+      "default_entity_id": "sensor.fitness_schlafzielerreichung",
+      "icon": "mdi:target",
+      "unit_of_measurement": "%",
+      "state_class": "measurement",
+      "availability": {
+        "$template": "group_00_sensor_0_availability.jinja"
+      },
+      "state": "{% set goal = states('input_number.fitness_schlafziel') | float(0) * 60 %} {{ (states('sensor.total_sleep_duration') | float(0) / goal * 100) | round(1) if goal > 0 else none }}"
+    },
+    {
+      "name": "Fitness Schlafdauer Score",
+      "unique_id": "fitness_personal_sleep_duration_score_v1",
+      "default_entity_id": "sensor.fitness_schlafdauer_score",
+      "icon": "mdi:sleep",
+      "availability": "{{ is_number(states('sensor.fitness_schlafzielerreichung')) }}",
+      "state_class": "measurement",
+      "state": "{% set pct = states('sensor.fitness_schlafzielerreichung') | float(0) %} {{ [[pct, 100] | min, 0] | max | round(1) }}"
+    },
+    {
+      "name": "Fitness Schlafziel Abweichung",
+      "unique_id": "fitness_personal_sleep_goal_delta_v1",
+      "default_entity_id": "sensor.fitness_schlafziel_abweichung",
+      "icon": "mdi:plus-minus-variant",
+      "unit_of_measurement": "min",
+      "state_class": "measurement",
+      "availability": {
+        "$template": "group_00_sensor_2_availability.jinja"
+      },
+      "state": {
+        "$template": "group_00_sensor_2_state.jinja"
+      }
+    },
+    {
+      "name": "Fitness Schlafdauer Mittel 7 Tage",
+      "unique_id": "fitness_personal_sleep_avg_7d_v1",
+      "default_entity_id": "sensor.fitness_schlafdauer_mittel_7_tage",
+      "icon": "mdi:chart-line",
+      "unit_of_measurement": "h",
+      "state_class": "measurement",
+      "availability": "{% set cutoff = (now().date() - timedelta(days=6)).isoformat() %} {% set nights = state_attr('sensor.fitness_schlafarchiv', 'rows') or [] %} {{ nights | selectattr('0', 'ge', cutoff) | list | count > 0 }}",
+      "state": "{% set cutoff = (now().date() - timedelta(days=6)).isoformat() %} {% set nights = (state_attr('sensor.fitness_schlafarchiv', 'rows') or []) | selectattr('0', 'ge', cutoff) | list %} {{ (nights | map(attribute='1') | sum / nights | count / 60) | round(2) if nights | count > 0 else none }}"
+    },
+    {
+      "name": "Fitness Schlafdauer Score 7 Tage",
+      "unique_id": "fitness_personal_sleep_score_7d_v1",
+      "default_entity_id": "sensor.fitness_schlafdauer_score_7_tage",
+      "icon": "mdi:chart-timeline-variant",
+      "state_class": "measurement",
+      "availability": {
+        "$template": "group_00_sensor_4_availability.jinja"
+      },
+      "state": {
+        "$template": "group_00_sensor_4_state.jinja"
+      }
+    },
+    {
+      "name": "Fitness Schlafzielquote 30 Tage",
+      "unique_id": "fitness_personal_sleep_goal_hits_30d_v1",
+      "default_entity_id": "sensor.fitness_schlafzielquote_30_tage",
+      "icon": "mdi:calendar-check",
+      "unit_of_measurement": "%",
+      "state_class": "measurement",
+      "availability": {
+        "$template": "group_00_sensor_5_availability.jinja"
+      },
+      "state": "{% set goal = states('input_number.fitness_schlafziel') | float(0) * 60 %} {% set cutoff = (now().date() - timedelta(days=29)).isoformat() %} {% set nights = (state_attr('sensor.fitness_schlafarchiv', 'rows') or []) | selectattr('0', 'ge', cutoff) | list %} {{ (100 * (nights | selectattr('1', 'ge', goal) | list | count) / (nights | count)) | round(1) if goal > 0 and nights | count > 0 else none }}",
+      "attributes": {
+        "erfasste_naechte": "{% set cutoff = (now().date() - timedelta(days=29)).isoformat() %} {{ (state_attr('sensor.fitness_schlafarchiv', 'rows') or []) | selectattr('0', 'ge', cutoff) | list | count }}"
+      }
+    }
+  ]
+}

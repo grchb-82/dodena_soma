@@ -1,0 +1,62 @@
+{% macro clip(x) %}{{ [[x,0]|max,100]|min }}{% endmacro %}
+{% macro features(n, ref) %}
+  {% if n is sequence and n is not string and n|count >= 23 and n[1] is number and n[1]>0 and n[2] is number and n[3] is number and n[4] is number and n[5] is number and n[7] is number and n[8] is number and n[9] is number and ref>0 %}
+    {% set total=n[1] %}
+    {% set deep=0.5*(clip(100*n[2]/(0.15*total))|float)+0.5*(clip(100*n[2]/(0.15*ref))|float) %}
+    {% set rem=0.5*(clip(100*n[4]/(0.20*total))|float)+0.5*(clip(100*n[4]/(0.20*ref))|float) %}
+    {% set light=clip(100-4*([45-100*n[3]/total,100*n[3]/total-65,0]|max))|float %}
+    {% set phase=0.4*deep+0.45*rem+0.15*light %}
+    {% set stress=clip(100-2*([n[7]-10,0]|max))|float %}
+    {% set awake=clip(100-4*([100*n[5]/(total+n[5])-5,0]|max))|float %}
+    {% set awaken=clip(100-25*n[8]/(total/60))|float %}
+    {% set restless=clip(100-5*([n[9]/(total/60)-5,0]|max))|float %}
+    {{ [total,phase,stress,(7*awake+4*awaken+4*restless)/15]|to_json }}
+  {% else %}{{ []|to_json }}{% endif %}
+{% endmacro %}
+{% macro prediction(f, goal, w, gamma, profile, bias) %}
+  {% set duration=100*(([f[0]/goal,1]|min)**gamma) %}
+  {% set q=profile[0]*f[1]+profile[1]*f[2]+profile[2]*f[3] %}
+  {{ w*duration+(1-w)*q+bias }}
+{% endmacro %}
+{% set ref=states('input_number.fitness_recovery_kalibrierung_vergleichsziel')|float(0)*60 %}
+{% set rows=state_attr('sensor.fitness_schlafarchiv','rows') or [] %}
+{% set today=now().date().isoformat() %}
+{% set samples=namespace(v=[]) %}
+{% for n in rows|sort(attribute='0') if n[0]<today and n|count>=23 and n[19] is number and 0<=n[19]<=100 %}
+  {% set f=features(n,ref)|from_json %}
+  {% if f|count==4 %}{% set samples.v=samples.v+[{'f':f,'y':n[19]}] %}{% endif %}
+{% endfor %}
+{% set count=samples.v|count %}
+{% set result=namespace(v={'status':'learning','n':count,'accepted':false}) %}
+{% if ref>0 and count>=30 %}
+  {% set hold=[10,(count*0.25)|int]|max %}
+  {% set train=samples.v[:-hold] %}{% set val=samples.v[-hold:] %}
+  {% set durations=train|map(attribute='f.0')|list %}{% set labels=train|map(attribute='y')|list %}
+  {% set mean=labels|sum/labels|count %}
+  {% if durations|max-durations|min>=60 and labels|max-labels|min>=10 %}
+    {% set best=namespace(mae=1000,w=0.25,gamma=1,profile=[0.4,0.4,0.2],bias=0) %}
+    {% for w in [0.20,0.35,0.50,0.65,0.80] %}
+      {% for gamma in [1,1.5,2,3] %}
+        {% for profile in [[0.4,0.4,0.2],[0.6,0.25,0.15],[0.25,0.55,0.2],[0.25,0.25,0.5]] %}
+          {% set err=namespace(v=[]) %}
+          {% for s in train %}{% set err.v=err.v+[s.y-(prediction(s.f,ref,w,gamma,profile,0)|float)] %}{% endfor %}
+          {% set bias=[[err.v|sum/err.v|count,-25]|max,25]|min %}
+          {% set loss=namespace(v=0) %}
+          {% for s in train %}{% set pred=clip(prediction(s.f,ref,w,gamma,profile,bias)|float)|float %}{% set loss.v=loss.v+((pred-s.y)|abs) %}{% endfor %}
+          {% set mae=loss.v/train|count %}
+          {% if mae<best.mae %}{% set best.mae=mae %}{% set best.w=w %}{% set best.gamma=gamma %}{% set best.profile=profile %}{% set best.bias=bias %}{% endif %}
+        {% endfor %}
+      {% endfor %}
+    {% endfor %}
+    {% set e=namespace(fit=0,base=0,mean=0) %}
+    {% for s in val %}
+      {% set e.fit=e.fit+((clip(prediction(s.f,ref,best.w,best.gamma,best.profile,best.bias)|float)|float-s.y)|abs) %}
+      {% set e.base=e.base+((clip(prediction(s.f,ref,0.25,1,[0.4,0.4,0.2],0)|float)|float-s.y)|abs) %}
+      {% set e.mean=e.mean+((mean-s.y)|abs) %}
+    {% endfor %}
+    {% set fit=e.fit/hold %}{% set base=e.base/hold %}{% set naive=e.mean/hold %}
+    {% set ok=fit<=base and fit<=naive and fit<=10 %}
+    {% set result.v={'status':'validated' if ok else 'rejected','accepted':ok,'n':count,'train_n':train|count,'test_n':hold,'weight':best.w,'gamma':best.gamma,'profile':best.profile,'bias':best.bias|round(4),'train_mae':best.mae|round(2),'test_mae':fit|round(2),'baseline_mae':base|round(2),'mean_mae':naive|round(2),'reference':ref} %}
+  {% else %}{% set result.v={'status':'variation','accepted':false,'n':count,'train_n':train|count,'test_n':hold} %}{% endif %}
+{% endif %}
+{{ result.v }}

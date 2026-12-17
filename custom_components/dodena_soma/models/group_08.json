@@ -1,0 +1,15 @@
+{
+  "sensor": [
+    {
+      "name": "Fitness Garmin Vergleich",
+      "unique_id": "fitness_garmin_calibration_evaluation_v4",
+      "default_entity_id": "sensor.fitness_garmin_vergleich",
+      "state": "{{ now().date().isoformat() }}",
+      "attributes": {
+        "result": {
+          "$template": "group_08_sensor_0_attributes_result.jinja"
+        }
+      }
+    }
+  ]
+}

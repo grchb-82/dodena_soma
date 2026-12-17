@@ -1,0 +1,3 @@
+{% set e = 'sensor.garmin_connect_body_battery_geladen_gestern' if yesterday else 'sensor.body_battery_charged' %}
+{% set x = states(e)|float(none) %}
+{{ x|round(2) if x is not none and 0 <= x <= 1000 else none }}

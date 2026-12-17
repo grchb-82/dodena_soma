@@ -1,0 +1,15 @@
+{% set rows=this.attributes.get('rows',[]) or [] %}
+{% set retained=rows|selectattr('0','ge',cutoff)|selectattr('0','le',now().date().isoformat())|list %}
+{% if valid %}
+  {% set prior=(retained|selectattr('0','eq',date)|list|first|default([date])) %}
+  {% set prior=((prior|list) + [none]*14)[:14] %}
+  {% if yesterday %}
+    {% set row=prior[:7]+[bb_charge,bb_drain,bb_min,bb_max]+prior[11:13]+['garmin_vortag'] %}
+  {% else %}
+    {% set row=[date,steps,active_min,vigorous_min,stress,drain,training_load,bb_charge,bb_drain,bb_min,bb_max,bb_pmin,bb_pmax,'snapshot'] %}
+    {% set merged=namespace(row=[]) %}
+    {% for i in range(14) %}{% set merged.row=merged.row+[row[i] if row[i] is not none else prior[i]] %}{% endfor %}
+    {% set row=merged.row %}
+  {% endif %}
+  {{ ((retained|rejectattr('0','eq',date)|list)+[row])|sort(attribute='0') }}
+{% else %}{{ retained }}{% endif %}

@@ -1,0 +1,23 @@
+{% set ns = namespace(rows=[], old=none) %}
+{% for r in this.attributes.get('rows', []) or [] if r is sequence and r is not string and r | length in [23,24] and r[0] >= cutoff and r[0] <= night_date %}
+  {% set ns.rows = ns.rows + [r + [none] if r|length == 23 else r] %}
+{% endfor %}
+{# Migration: preserve old confirmed nights, do not retain wrong historic awake data from older sources beyond existing archive. #}
+{% if not this.attributes.get('rows') %}
+  {% for n in this.attributes.get('nights', []) or [] if n.date >= cutoff and n.date <= night_date %}
+    {% set ns.rows = ns.rows + [[n.date,n.total,n.deep,n.light,n.rem,n.get('awake'),n.get('unmeasurable')] + [none]*17] %}
+  {% endfor %}
+{% endif %}
+{% for r in ns.rows if r[0] == night_date %}{% set ns.old = r %}{% endfor %}
+{% if valid and (trigger.id == 'manual' or ns.old is none) %}
+  {% set row = [night_date,total,deep,light,rem,awake,unmeasurable,stress,awakenings,restless,hrv,rhr,sleep_hr,resp,gain,bb_start,bb_end,wake_min,start_min,garmin_score,ns.old[20] if ns.old is not none else none,ns.old[21] if ns.old is not none else none,readiness,sleep_need] %}
+  {% set ns.rows = (ns.rows | rejectattr('0','eq',night_date) | list) + [row] %}
+{% elif trigger.id == 'feedback' and ns.old is not none %}
+  {% set kind = trigger.event.data.kind | default('') %}{% set value = trigger.event.data.value | default(0) | int(0) %}
+  {% if kind in ['morgen','wachheit'] and 1 <= value <= 10 %}
+    {% set i = 20 if kind == 'morgen' else 21 %}
+    {% set row = ns.old[:i] + [value] + ns.old[i+1:] %}
+    {% set ns.rows = (ns.rows | rejectattr('0','eq',night_date) | list) + [row] %}
+  {% endif %}
+{% endif %}
+{{ (ns.rows | sort(attribute='0'))[-91:] }}

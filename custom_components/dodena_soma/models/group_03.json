@@ -1,0 +1,15 @@
+{
+  "sensor": [
+    {
+      "name": "Fitness Recovery Auswertung",
+      "unique_id": "fitness_recovery_report_v2",
+      "default_entity_id": "sensor.fitness_recovery_auswertung",
+      "state": "{{ state_attr('sensor.fitness_schlafarchiv','rows') | count if state_attr('sensor.fitness_schlafarchiv','rows') is not none else 0 }}",
+      "attributes": {
+        "report": {
+          "$template": "group_03_sensor_0_attributes_report.jinja"
+        }
+      }
+    }
+  ]
+}

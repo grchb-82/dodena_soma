@@ -1,0 +1,5 @@
+{% set r=state_attr('sensor.fitness_recovery_auswertung','report') or {} %}
+{% set c=r.get('group_coverage',{}) %}
+**Teil-Datenabdeckung:** {% for k,v in c.items() %}{{ k|capitalize }} {{ v }} %{% if not loop.last %} · {% endif %}{% else %}Noch keine Bewertung{% endfor %}.
+
+HFV/Ruhepuls: Referenznächte erforderlich. Wohlbefinden: Eingabe erforderlich.

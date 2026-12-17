@@ -1,0 +1,98 @@
+{
+  "triggers": [
+    {
+      "trigger": "homeassistant",
+      "event": "start",
+      "id": "startup"
+    },
+    {
+      "trigger": "time_pattern",
+      "minutes": "/15",
+      "id": "automatic"
+    },
+    {
+      "trigger": "event",
+      "event_type": "fitness_schlafnacht_bestaetigt",
+      "id": "manual"
+    },
+    {
+      "trigger": "event",
+      "event_type": "fitness_recovery_feedback",
+      "id": "feedback"
+    }
+  ],
+  "actions": [
+    {
+      "variables": {
+        "night_date": "{{ now().date().isoformat() }}",
+        "cutoff": "{{ (now().date() - timedelta(days=90)).isoformat() }}",
+        "wake_raw": {
+          "$template": "group_01_actions_0_variables_wake_raw.jinja"
+        },
+        "start_raw": {
+          "$template": "group_01_actions_0_variables_start_raw.jinja"
+        },
+        "total": "{% set x = states('sensor.total_sleep_duration') | float(none) %} {{ x | round(2) if x is not none and 1 <= x <= 1440 else none }}",
+        "deep": "{% set x = states('sensor.garmin_connect_deep_sleep') | float(none) %} {{ x | round(2) if x is not none and 0 <= x <= 1440 else none }}",
+        "light": "{% set x = states('sensor.garmin_connect_light_sleep') | float(none) %} {{ x | round(2) if x is not none and 0 <= x <= 1440 else none }}",
+        "rem": "{% set x = states('sensor.garmin_connect_rem_sleep') | float(none) %} {{ x | round(2) if x is not none and 0 <= x <= 1440 else none }}",
+        "awake": "{% set x = states('sensor.garmin_connect_awake_time') | float(none) %} {{ x | round(2) if x is not none and 0 <= x <= 1440 else none }}",
+        "unmeasurable": "{% set x = states('sensor.garmin_connect_unmeasurable_sleep') | float(none) %} {{ x | round(2) if x is not none and 0 <= x <= 1440 else none }}",
+        "stress": "{% set x = states('sensor.garmin_connect_durchschnittlicher_stress_im_schlaf') | float(none) %} {{ x | round(2) if x is not none and 0 <= x <= 100 else none }}",
+        "awakenings": "{% set x = states('sensor.garmin_connect_aufwachphasen_im_schlaf') | float(none) %} {{ x | round(2) if x is not none and 0 <= x <= 1000 else none }}",
+        "restless": "{% set x = states('sensor.garmin_connect_unruhige_momente_im_schlaf') | float(none) %} {{ x | round(2) if x is not none and 0 <= x <= 10000 else none }}",
+        "rhr": "{% set x = states('sensor.resting_heart_rate') | float(none) %} {{ x | round(2) if x is not none and 20 <= x <= 250 else none }}",
+        "sleep_hr": "{% set x = states('sensor.garmin_connect_durchschnittliche_herzfrequenz_im_schlaf') | float(none) %} {{ x | round(2) if x is not none and 20 <= x <= 250 else none }}",
+        "resp": "{% set x = states('sensor.garmin_connect_durchschnittliche_atemfrequenz_im_schlaf') | float(none) %} {{ x | round(2) if x is not none and 3 <= x <= 60 else none }}",
+        "gain": "{% set x = states('sensor.garmin_connect_body_battery_veranderung_im_schlaf') | float(none) %} {{ x | round(2) if x is not none and -100 <= x <= 100 else none }}",
+        "garmin_score": "{% set x = states('sensor.sleep_score') | float(none) %} {{ x | round(2) if x is not none and 0 <= x <= 100 else none }}",
+        "readiness": "{% set x = states('sensor.garmin_connect_training_readiness') | float(none) %} {{ x | round(2) if x is not none and 0 <= x <= 100 else none }}",
+        "hrv": {
+          "$template": "group_01_actions_0_variables_hrv.jinja"
+        },
+        "bb_start": {
+          "$template": "group_01_actions_0_variables_bb_start.jinja"
+        },
+        "bb_end": {
+          "$template": "group_01_actions_0_variables_bb_end.jinja"
+        },
+        "sleep_need": "{% set x=states('sensor.garmin_connect_sleep_need')|float(none) %}{{ x if x is not none and 60 <= x <= 1440 else none }}"
+      }
+    },
+    {
+      "variables": {
+        "wake_date": {
+          "$template": "group_01_actions_1_variables_wake_date.jinja"
+        },
+        "wake_min": {
+          "$template": "group_01_actions_1_variables_wake_min.jinja"
+        },
+        "start_min": {
+          "$template": "group_01_actions_1_variables_start_min.jinja"
+        }
+      }
+    },
+    {
+      "variables": {
+        "valid": {
+          "$template": "group_01_actions_2_variables_valid.jinja"
+        }
+      }
+    }
+  ],
+  "sensor": [
+    {
+      "name": "Fitness Schlafarchiv",
+      "unique_id": "fitness_personal_sleep_archive_v1",
+      "default_entity_id": "sensor.fitness_schlafarchiv",
+      "icon": "mdi:calendar-clock",
+      "state": "{% if valid %}{{ night_date }}{% else %}{{ this.state if this.state not in ['unknown','unavailable'] else 'leer' }}{% endif %}",
+      "attributes": {
+        "columns": "{{ ['date', 'total', 'deep', 'light', 'rem', 'awake', 'unmeasurable', 'stress', 'awakenings', 'restless', 'hrv', 'rhr', 'sleep_hr', 'resp', 'gain', 'bb_start', 'bb_end', 'wake_min', 'start_min', 'garmin_score', 'morgen', 'wachheit', 'readiness', 'sleep_need_next'] }}",
+        "rows": {
+          "$template": "group_01_sensor_0_attributes_rows.jinja"
+        }
+      }
+    }
+  ]
+}

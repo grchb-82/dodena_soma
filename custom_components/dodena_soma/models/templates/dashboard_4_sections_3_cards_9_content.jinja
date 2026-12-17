@@ -1,0 +1,5 @@
+Grau: nicht zugeordnet. Wachzeit separat.
+
+{% set n=state_attr('sensor.fitness_schlafarchiv','rows') or [] %}**Archiv:** {{ n|count }} Nacht/Nächte (heute + 90 vorherige Kalendertage). {% if n %}Letztes Datum: {{ n[-1][0] }}.{% endif %}
+
+Ohne bestätigte Datumsquelle: Nacht manuell speichern.

@@ -1,0 +1,12 @@
+**RD-545 · {{ states('input_select.fitness_profil_referenz') }} · {{ states('sensor.fitness_profil_alter') }} J.**
+
+| Messgröße | Referenz / Skala |
+| :--- | :--- |
+| BMI | 18,5 bis unter 25 |
+| Muskelqualität | {{ states('sensor.fitness_rd545_muskelqualitaet_referenz') }} |
+| Muskelwert (App) | −4 bis −2 niedrig · −1 bis +1 mittel · +2 bis +4 hoch |
+| Stoffwechselalter | 12–90 J. · Vergleich: {{ states('sensor.fitness_profil_alter') }} J. |
+| Gewicht | max. 200 kg · 0,05 kg bis 100 kg, darüber 0,1 kg |
+| Körperfett | gerundete Herstellerbereiche, altersabhängig |
+
+[RD-545-Handbuch, S. 22–29](https://pimage.sport-thieme.ch/pdf/Anleitung_Tanita_Koerperanalysewaage_RD-545_2919906_DE.pdf) · [Körperfett-Richtwerte](https://support.tanita.eu/support/solutions/articles/60000690205-how-much-body-fat-is-healthy-)

@@ -1,0 +1,5 @@
+{% set goal = states('input_number.fitness_schlafziel') | float(0) * 60 %} {% set cutoff = (now().date() - timedelta(days=6)).isoformat() %} {% set nights = (state_attr('sensor.fitness_schlafarchiv', 'rows') or []) | selectattr('0', 'ge', cutoff) | list %} {% set ns = namespace(scores=[]) %} {% if goal > 0 %}
+  {% for n in nights %}
+    {% set ns.scores = ns.scores + [[n[1] / goal * 100, 100] | min] %}
+  {% endfor %}
+{% endif %} {{ (ns.scores | sum / ns.scores | count) | round(1) if ns.scores | count > 0 else none }}

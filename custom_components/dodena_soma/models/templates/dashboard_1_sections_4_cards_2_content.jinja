@@ -1,0 +1,4 @@
+{% if state_attr('sensor.fitness_profil_alter','quelle') != 'Geburtsdatum' %}
+**{{ state_attr('sensor.fitness_profil_alter','quelle') or 'Profil noch nicht verfügbar' }}** · Geburtsdatum eintragen.
+{% endif %}
+**Körperbauwert:** Muskelmasse {{ state_attr('sensor.fitness_rd545_koerperbauwert','muskelmasse') or '–' }} · Fettanteil {{ state_attr('sensor.fitness_rd545_koerperbauwert','koerperfett') or '–' }}.

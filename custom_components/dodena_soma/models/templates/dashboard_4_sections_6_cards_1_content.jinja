@@ -1,0 +1,9 @@
+{% set r=state_attr('sensor.fitness_recovery_auswertung','report') or {} %}
+**Referenznächte:** {{ r.get('reference_count',0) }} kurz / {{ r.get('long_count',0) }} lang (jeweils vor der bewerteten Nacht).
+
+{% set ns=namespace(lines=['| Messwert | Kurzzeit | Langzeit | n kurz/lang |','| :--- | ---: | ---: | ---: |']) %}
+{% for k,l in [('duration','Dauer (min)'),('deep','Tiefschlaf (min)'),('rem','REM (min)'),('stress','Stress'),('hrv','HFV (ms)'),('rhr','Ruhepuls (bpm)'),('sleep_hr','Schlafpuls (bpm)'),('resp','Atmung (/min)')] %}
+{% set v=r.get('refs',{}).get(k,{}) %}
+{% set ns.lines=ns.lines+['| '~l~' | '~(v.get('median') if v.get('median') is not none else '–')~' | '~(v.get('long_median') if v.get('long_median') is not none else '–')~' | '~v.get('n',0)~'/'~v.get('long_n',0)~' |'] %}
+{% endfor %}
+{{ ns.lines | join('\n') }}

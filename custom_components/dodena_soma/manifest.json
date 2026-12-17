@@ -1,0 +1,21 @@
+{
+  "domain": "dodena_soma",
+  "name": "DODENA SOMA",
+  "version": "0.1.0",
+  "config_flow": true,
+  "dependencies": [
+    "recorder",
+    "frontend",
+    "http",
+    "panel_custom",
+    "webhook"
+  ],
+  "integration_type": "service",
+  "iot_class": "local_polling",
+  "requirements": [],
+  "codeowners": [
+    "@grchb-82"
+  ],
+  "documentation": "https://github.com/grchb-82/dodena_soma",
+  "issue_tracker": "https://github.com/grchb-82/dodena_soma/issues"
+}

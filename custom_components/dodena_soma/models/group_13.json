@@ -1,0 +1,46 @@
+{
+  "triggers": [
+    {
+      "trigger": "state",
+      "entity_id": "sensor.fitness_bb_modell"
+    },
+    {
+      "trigger": "homeassistant",
+      "event": "start"
+    },
+    {
+      "trigger": "time",
+      "at": "00:00:00"
+    }
+  ],
+  "sensor": [
+    {
+      "name": "Persönliche Body Battery Tagesminimum",
+      "unique_id": "fitness_bb_tagesminimum_v1",
+      "default_entity_id": "sensor.fitness_bb_tagesminimum",
+      "icon": "mdi:battery-low",
+      "unit_of_measurement": "%",
+      "state_class": "measurement",
+      "state": {
+        "$template": "group_13_sensor_0_state.jinja"
+      },
+      "attributes": {
+        "datum": "{{ now().date().isoformat() }}"
+      }
+    },
+    {
+      "name": "Persönliche Body Battery Tagesmaximum",
+      "unique_id": "fitness_bb_tagesmaximum_v1",
+      "default_entity_id": "sensor.fitness_bb_tagesmaximum",
+      "icon": "mdi:battery-high",
+      "unit_of_measurement": "%",
+      "state_class": "measurement",
+      "state": {
+        "$template": "group_13_sensor_1_state.jinja"
+      },
+      "attributes": {
+        "datum": "{{ now().date().isoformat() }}"
+      }
+    }
+  ]
+}

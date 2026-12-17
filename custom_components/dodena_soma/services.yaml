@@ -1,0 +1,8 @@
+ingest_tanita:
+  name: Import Tanita measurement
+  description: Store a timestamped Tanita JSON measurement locally without uploading it.
+  fields:
+    measurement:
+      required: true
+      selector:
+        object:

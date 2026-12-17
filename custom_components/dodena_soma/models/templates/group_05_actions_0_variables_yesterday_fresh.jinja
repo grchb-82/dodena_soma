@@ -1,0 +1,5 @@
+{% set ns=namespace(ok=true) %}
+{% for e in ['sensor.garmin_connect_body_battery_geladen_gestern','sensor.garmin_connect_body_battery_verbraucht_gestern','sensor.garmin_connect_body_battery_tiefstwert_gestern','sensor.garmin_connect_body_battery_hochstwert_gestern'] %}
+  {% if not has_value(e) or as_local(states[e].last_reported | default(states[e].last_updated)).date() != now().date() %}{% set ns.ok=false %}{% endif %}
+{% endfor %}
+{{ ns.ok }}

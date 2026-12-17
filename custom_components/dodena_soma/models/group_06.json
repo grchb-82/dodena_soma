@@ -1,0 +1,15 @@
+{
+  "sensor": [
+    {
+      "name": "Fitness Recovery Tageszusammenhaenge",
+      "unique_id": "fitness_recovery_correlations_v2",
+      "default_entity_id": "sensor.fitness_recovery_tageszusammenhaenge",
+      "state": "{{ (state_attr('sensor.fitness_recovery_tagesarchiv','rows') or [])|count }}",
+      "attributes": {
+        "correlations": {
+          "$template": "group_06_sensor_0_attributes_correlations.jinja"
+        }
+      }
+    }
+  ]
+}

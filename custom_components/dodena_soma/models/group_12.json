@@ -1,0 +1,75 @@
+{
+  "sensor": [
+    {
+      "name": "Fitness Body Battery Modell",
+      "unique_id": "fitness_bb_model_v1",
+      "default_entity_id": "sensor.fitness_bb_modell",
+      "icon": "mdi:battery-heart-variant",
+      "state": "{{ now().date().isoformat() }}",
+      "attributes": {
+        "result": {
+          "$template": "group_12_sensor_0_attributes_result.jinja"
+        }
+      }
+    },
+    {
+      "name": "Persönliche Body Battery",
+      "unique_id": "fitness_body_battery_persoenlich_v1",
+      "default_entity_id": "sensor.fitness_body_battery_persoenlich",
+      "icon": "mdi:battery-heart-variant",
+      "unit_of_measurement": "%",
+      "state_class": "measurement",
+      "availability": "{{ is_number((state_attr('sensor.fitness_bb_modell','result') or {}).get('level')) }}",
+      "state": "{{ (state_attr('sensor.fitness_bb_modell','result') or {}).get('level') }}"
+    },
+    {
+      "name": "Persönlicher Body Battery Nachtgewinn",
+      "unique_id": "fitness_bb_nachtgewinn_persoenlich_v1",
+      "default_entity_id": "sensor.fitness_bb_nachtgewinn_persoenlich",
+      "icon": "mdi:battery-plus",
+      "unit_of_measurement": "Pkt.",
+      "state_class": "measurement",
+      "availability": "{{ is_number((state_attr('sensor.fitness_bb_modell','result') or {}).get('adjusted_gain')) }}",
+      "state": "{{ (state_attr('sensor.fitness_bb_modell','result') or {}).get('adjusted_gain') }}"
+    },
+    {
+      "name": "Body Battery Schlafzielkorrektur aktuell",
+      "unique_id": "fitness_bb_korrektur_v1",
+      "default_entity_id": "sensor.fitness_bb_korrektur",
+      "icon": "mdi:delta",
+      "unit_of_measurement": "Pkt.",
+      "state_class": "measurement",
+      "availability": "{{ is_number((state_attr('sensor.fitness_bb_modell','result') or {}).get('applied_adjustment')) }}",
+      "state": "{{ (state_attr('sensor.fitness_bb_modell','result') or {}).get('applied_adjustment') }}"
+    },
+    {
+      "name": "Body Battery Ladefaktor",
+      "unique_id": "fitness_bb_ladefaktor_v1",
+      "default_entity_id": "sensor.fitness_bb_ladefaktor",
+      "icon": "mdi:calculator",
+      "state_class": "measurement",
+      "availability": "{{ is_number((state_attr('sensor.fitness_bb_modell','result') or {}).get('factor')) }}",
+      "state": "{{ (state_attr('sensor.fitness_bb_modell','result') or {}).get('factor') }}"
+    },
+    {
+      "name": "Garmin Body Battery Tagesminimum",
+      "unique_id": "fitness_bb_garmin_tagesminimum_v1",
+      "default_entity_id": "sensor.fitness_bb_garmin_tagesminimum",
+      "icon": "mdi:battery-low",
+      "unit_of_measurement": "%",
+      "state_class": "measurement",
+      "availability": "{% set x = states('sensor.body_battery_lowest') | float(none) %} {{ x is not none and 5 <= x <= 100 }}",
+      "state": "{{ states('sensor.body_battery_lowest') | float(none) }}"
+    },
+    {
+      "name": "Garmin Body Battery Tagesmaximum",
+      "unique_id": "fitness_bb_garmin_tagesmaximum_v1",
+      "default_entity_id": "sensor.fitness_bb_garmin_tagesmaximum",
+      "icon": "mdi:battery-high",
+      "unit_of_measurement": "%",
+      "state_class": "measurement",
+      "availability": "{% set x = states('sensor.body_battery_highest') | float(none) %} {{ x is not none and 5 <= x <= 100 }}",
+      "state": "{{ states('sensor.body_battery_highest') | float(none) }}"
+    }
+  ]
+}

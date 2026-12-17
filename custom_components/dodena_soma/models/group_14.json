@@ -1,0 +1,16 @@
+{
+  "sensor": [
+    {
+      "name": "Fitness Body Battery Tagesreferenzen",
+      "unique_id": "fitness_bb_tagesreferenzen_v1",
+      "default_entity_id": "sensor.fitness_bb_tagesreferenzen",
+      "icon": "mdi:chart-line",
+      "state": "{% set rows=state_attr('sensor.fitness_recovery_tagesarchiv','rows') or [] %} {% set ns=namespace(n=0) %} {% for row in rows if row|count>13 and row[13]=='garmin_vortag' %}{% set ns.n=ns.n+1 %}{% endfor %} {{ ns.n }}",
+      "attributes": {
+        "referenzen": {
+          "$template": "group_14_sensor_0_attributes_referenzen.jinja"
+        }
+      }
+    }
+  ]
+}

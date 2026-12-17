@@ -1,0 +1,3 @@
+{{ is_number(states('sensor.total_sleep_duration'))
+   and states('sensor.total_sleep_duration') | float(-1) >= 0
+   and states('input_number.fitness_schlafziel') | float(0) > 0 }}

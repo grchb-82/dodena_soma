@@ -1,0 +1,4469 @@
+[
+  {
+    "type": "sections",
+    "title": "Übersicht",
+    "path": "allgemein",
+    "icon": "mdi:view-dashboard-outline",
+    "max_columns": 3,
+    "sections": [
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "heading",
+            "heading": "Körperanalyse",
+            "icon": "mdi:scale-bathroom"
+          },
+          {
+            "type": "tile",
+            "entity": "input_number.tanita_gewicht",
+            "name": "Körpergewicht",
+            "icon": "mdi:scale-bathroom",
+            "color": "blue",
+            "hide_state": false,
+            "vertical": false,
+            "tap_action": {
+              "action": "more-info"
+            },
+            "icon_tap_action": {
+              "action": "more-info"
+            },
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "input_number.tanita_koerperfett",
+            "name": "Körperfett",
+            "icon": "mdi:percent",
+            "color": "orange",
+            "hide_state": false,
+            "vertical": false,
+            "tap_action": {
+              "action": "more-info"
+            },
+            "icon_tap_action": {
+              "action": "more-info"
+            },
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "input_number.tanita_muskelmasse",
+            "name": "Fettfreie Weichteilmasse (Tanita)",
+            "icon": "mdi:human",
+            "color": "teal",
+            "hide_state": false,
+            "vertical": false,
+            "tap_action": {
+              "action": "more-info"
+            },
+            "icon_tap_action": {
+              "action": "more-info"
+            },
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "input_number.tanita_koerperwasser",
+            "name": "Körperwasser",
+            "icon": "mdi:water-percent",
+            "color": "cyan",
+            "hide_state": false,
+            "vertical": false,
+            "tap_action": {
+              "action": "more-info"
+            },
+            "icon_tap_action": {
+              "action": "more-info"
+            },
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "script.waage_sync",
+            "name": "Tanita-Waage synchronisieren",
+            "icon": "mdi:sync",
+            "color": "teal",
+            "features": [
+              {
+                "type": "button"
+              }
+            ],
+            "grid_options": {
+              "columns": "full"
+            }
+          }
+        ]
+      },
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "heading",
+            "heading": "Fitness & Regeneration",
+            "icon": "mdi:run"
+          },
+          {
+            "type": "gauge",
+            "entity": "sensor.garmin_connect_training_readiness",
+            "name": "Trainingsbereitschaft",
+            "min": 0,
+            "max": 100,
+            "needle": true,
+            "segments": [
+              {
+                "from": 0,
+                "color": "#db4437"
+              },
+              {
+                "from": 25,
+                "color": "#ff9800"
+              },
+              {
+                "from": 50,
+                "color": "#43a047"
+              },
+              {
+                "from": 75,
+                "color": "#2196f3"
+              },
+              {
+                "from": 95,
+                "color": "#9c27b0"
+              }
+            ],
+            "grid_options": {
+              "columns": 6,
+              "rows": 3
+            }
+          },
+          {
+            "type": "gauge",
+            "entity": "sensor.body_battery_most_recent",
+            "name": "Body Battery · Garmin",
+            "min": 5,
+            "max": 100,
+            "needle": true,
+            "segments": [
+              {
+                "from": 5,
+                "color": "#db4437"
+              },
+              {
+                "from": 26,
+                "color": "#ff9800"
+              },
+              {
+                "from": 51,
+                "color": "#ffca28"
+              },
+              {
+                "from": 76,
+                "color": "#43a047"
+              }
+            ],
+            "grid_options": {
+              "columns": 6,
+              "rows": 3
+            },
+            "visibility": [
+              {
+                "condition": "state",
+                "entity": "sensor.body_battery_most_recent",
+                "state_not": [
+                  "unknown",
+                  "unavailable"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "gauge",
+            "entity": "sensor.fitness_body_battery_persoenlich",
+            "name": "Body Battery · persönlich",
+            "min": 5,
+            "max": 100,
+            "needle": true,
+            "segments": [
+              {
+                "from": 5,
+                "color": "#db4437"
+              },
+              {
+                "from": 26,
+                "color": "#ff9800"
+              },
+              {
+                "from": 51,
+                "color": "#ffca28"
+              },
+              {
+                "from": 76,
+                "color": "#43a047"
+              }
+            ],
+            "grid_options": {
+              "columns": 6,
+              "rows": 3
+            },
+            "visibility": [
+              {
+                "condition": "state",
+                "entity": "sensor.fitness_body_battery_persoenlich",
+                "state_not": [
+                  "unknown",
+                  "unavailable"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.resting_heart_rate",
+            "name": "Ruhepuls",
+            "icon": "mdi:heart-pulse",
+            "color": "red",
+            "hide_state": false,
+            "vertical": false,
+            "tap_action": {
+              "action": "more-info"
+            },
+            "icon_tap_action": {
+              "action": "more-info"
+            },
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.garmin_connect_vo2_max",
+            "name": "VO₂max",
+            "icon": "mdi:lungs",
+            "color": "blue",
+            "hide_state": false,
+            "vertical": false,
+            "tap_action": {
+              "action": "more-info"
+            },
+            "icon_tap_action": {
+              "action": "more-info"
+            },
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.total_steps",
+            "name": "Schritte",
+            "icon": "mdi:shoe-print",
+            "color": "teal",
+            "hide_state": false,
+            "vertical": false,
+            "tap_action": {
+              "action": "more-info"
+            },
+            "icon_tap_action": {
+              "action": "more-info"
+            },
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.garmin_connect_fitness_age",
+            "name": "Fitnessalter",
+            "icon": "mdi:calendar-heart",
+            "color": "purple",
+            "hide_state": false,
+            "vertical": false,
+            "tap_action": {
+              "action": "more-info"
+            },
+            "icon_tap_action": {
+              "action": "more-info"
+            },
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.active_kilocalories",
+            "name": "Aktive Kalorien",
+            "icon": "mdi:fire",
+            "color": "orange",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.active_time",
+            "name": "Aktive Zeit",
+            "icon": "mdi:timer-outline",
+            "color": "teal",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.total_distance_mtr",
+            "name": "Tagesdistanz",
+            "icon": "mdi:map-marker-distance",
+            "color": "teal",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.total_kilocalories",
+            "name": "Kalorien gesamt",
+            "icon": "mdi:fire",
+            "color": "orange",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          }
+        ]
+      },
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "heading",
+            "heading": "Letzte Nacht",
+            "icon": "mdi:weather-night"
+          },
+          {
+            "type": "gauge",
+            "entity": "sensor.fitness_recovery_score_kalibriert",
+            "name": "Persönlicher Sleep Score",
+            "min": 0,
+            "max": 100,
+            "needle": true,
+            "severity": {
+              "red": 0,
+              "yellow": 75,
+              "green": 90
+            },
+            "grid_options": {
+              "columns": 6,
+              "rows": 3
+            },
+            "visibility": [
+              {
+                "condition": "state",
+                "entity": "sensor.fitness_recovery_score_kalibriert",
+                "state_not": [
+                  "unknown",
+                  "unavailable"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "gauge",
+            "entity": "sensor.fitness_schlafdauer_score",
+            "name": "Schlafdauer-Score",
+            "min": 0,
+            "max": 100,
+            "needle": true,
+            "severity": {
+              "red": 0,
+              "yellow": 75,
+              "green": 90
+            },
+            "grid_options": {
+              "columns": 6,
+              "rows": 3
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_recovery_abdeckung",
+            "name": "Recovery-Datenabdeckung",
+            "icon": "mdi:check-decagram",
+            "color": "teal",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.gesamtschlafdauer_formatiert",
+            "name": "Schlafdauer",
+            "icon": "mdi:clock-outline",
+            "color": "indigo",
+            "hide_state": false,
+            "vertical": false,
+            "tap_action": {
+              "action": "more-info"
+            },
+            "icon_tap_action": {
+              "action": "more-info"
+            },
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.sleep_score",
+            "name": "Garmin Sleep Score",
+            "icon": "mdi:moon-waning-crescent",
+            "color": "grey",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_schlafzielerreichung",
+            "name": "Schlafziel erreicht",
+            "icon": "mdi:target",
+            "color": "indigo",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.garmin_connect_hrv_last_night_5_min_high",
+            "name": "HRV – höchster 5-Minuten-Wert",
+            "icon": "mdi:heart-pulse",
+            "color": "pink",
+            "hide_state": false,
+            "vertical": false,
+            "tap_action": {
+              "action": "more-info"
+            },
+            "icon_tap_action": {
+              "action": "more-info"
+            },
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.garmin_connect_body_battery_veranderung_im_schlaf",
+            "name": "Body Battery – Veränderung",
+            "icon": "mdi:battery-plus-outline",
+            "color": "green",
+            "hide_state": false,
+            "vertical": false,
+            "tap_action": {
+              "action": "more-info"
+            },
+            "icon_tap_action": {
+              "action": "more-info"
+            },
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.next_alarm_time",
+            "name": "Nächster Wecker",
+            "icon": "mdi:alarm",
+            "color": "purple",
+            "vertical": false,
+            "grid_options": {
+              "columns": 12,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_recovery_bb_index",
+            "name": "Persönlicher Energieindex",
+            "icon": "mdi:battery-charging",
+            "color": "teal",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          }
+        ]
+      },
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "heading",
+            "heading": "Ziele heute",
+            "icon": "mdi:bullseye-arrow"
+          },
+          {
+            "type": "gauge",
+            "entity": "sensor.total_steps",
+            "name": "Schritte",
+            "min": 0,
+            "max": 12000,
+            "needle": true,
+            "segments": [
+              {
+                "from": 0,
+                "color": "#db4437"
+              },
+              {
+                "from": 4000,
+                "color": "#ff9800"
+              },
+              {
+                "from": 7000,
+                "color": "#fbc02d"
+              },
+              {
+                "from": 10000,
+                "color": "#43a047"
+              }
+            ],
+            "grid_options": {
+              "columns": 6,
+              "rows": 3
+            }
+          },
+          {
+            "type": "gauge",
+            "entity": "sensor.active_time",
+            "name": "Aktive Zeit",
+            "min": 0,
+            "max": 90,
+            "needle": true,
+            "segments": [
+              {
+                "from": 0,
+                "color": "#db4437"
+              },
+              {
+                "from": 15,
+                "color": "#ff9800"
+              },
+              {
+                "from": 30,
+                "color": "#fbc02d"
+              },
+              {
+                "from": 60,
+                "color": "#43a047"
+              }
+            ],
+            "grid_options": {
+              "columns": 6,
+              "rows": 3
+            }
+          },
+          {
+            "type": "gauge",
+            "entity": "sensor.total_distance_mtr",
+            "name": "Tagesdistanz",
+            "min": 0,
+            "max": 10000,
+            "needle": true,
+            "segments": [
+              {
+                "from": 0,
+                "color": "#db4437"
+              },
+              {
+                "from": 2000,
+                "color": "#ff9800"
+              },
+              {
+                "from": 5000,
+                "color": "#fbc02d"
+              },
+              {
+                "from": 8000,
+                "color": "#43a047"
+              }
+            ],
+            "grid_options": {
+              "columns": 6,
+              "rows": 3
+            }
+          },
+          {
+            "type": "gauge",
+            "entity": "sensor.active_kilocalories",
+            "name": "Aktive Kalorien",
+            "min": 0,
+            "max": 700,
+            "needle": true,
+            "segments": [
+              {
+                "from": 0,
+                "color": "#db4437"
+              },
+              {
+                "from": 150,
+                "color": "#ff9800"
+              },
+              {
+                "from": 300,
+                "color": "#fbc02d"
+              },
+              {
+                "from": 500,
+                "color": "#43a047"
+              }
+            ],
+            "grid_options": {
+              "columns": 6,
+              "rows": 3
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_schlafziel_abweichung",
+            "name": "Schlafziel – Abweichung",
+            "icon": "mdi:plus-minus-variant",
+            "color": "indigo",
+            "vertical": false,
+            "grid_options": {
+              "columns": 12,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "input_number.fitness_schlafziel",
+            "name": "Persönliches Schlafziel",
+            "icon": "mdi:target",
+            "color": "indigo",
+            "vertical": false,
+            "features": [
+              {
+                "type": "numeric-input",
+                "style": "buttons"
+              }
+            ],
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "markdown",
+            "content": "**Tagesziele:** 10.000 Schritte · 60 Min · 8 km · 500 aktive kcal.",
+            "grid_options": {
+              "columns": "full"
+            }
+          }
+        ]
+      }
+    ],
+    "cards": []
+  },
+  {
+    "type": "sections",
+    "title": "Körperanalyse",
+    "path": "koerperanalyse",
+    "icon": "mdi:scale-bathroom",
+    "max_columns": 3,
+    "sections": [
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "heading",
+            "heading": "Tanita RD-545 · Referenzbereiche",
+            "icon": "mdi:bullseye-arrow"
+          },
+          {
+            "type": "gauge",
+            "entity": "sensor.fitness_rd545_bmi",
+            "name": "BMI (Tanita-Gewicht)",
+            "min": 10,
+            "max": 50,
+            "needle": true,
+            "segments": [
+              {
+                "from": 10,
+                "color": "#1e88e5"
+              },
+              {
+                "from": 18.5,
+                "color": "#43a047"
+              },
+              {
+                "from": 25,
+                "color": "#fbc02d"
+              },
+              {
+                "from": 30,
+                "color": "#db4437"
+              }
+            ],
+            "grid_options": {
+              "columns": 6,
+              "rows": 3
+            }
+          },
+          {
+            "type": "gauge",
+            "entity": "input_number.tanita_koerperfett",
+            "name": "Körperfett · ca. 7–20 %",
+            "min": 0,
+            "max": 100,
+            "needle": true,
+            "segments": [
+              {
+                "from": 0,
+                "color": "#1e88e5"
+              },
+              {
+                "from": 7,
+                "color": "#43a047"
+              },
+              {
+                "from": 20,
+                "color": "#fbc02d"
+              },
+              {
+                "from": 25,
+                "color": "#db4437"
+              }
+            ],
+            "visibility": [
+              {
+                "condition": "state",
+                "entity": "sensor.fitness_rd545_fett_altersgruppe",
+                "state": "20–39"
+              }
+            ],
+            "grid_options": {
+              "columns": 6,
+              "rows": 3
+            }
+          },
+          {
+            "type": "gauge",
+            "entity": "input_number.tanita_koerperfett",
+            "name": "Körperfett · ca. 10–22 %",
+            "min": 0,
+            "max": 100,
+            "needle": true,
+            "segments": [
+              {
+                "from": 0,
+                "color": "#1e88e5"
+              },
+              {
+                "from": 10,
+                "color": "#43a047"
+              },
+              {
+                "from": 22,
+                "color": "#fbc02d"
+              },
+              {
+                "from": 29,
+                "color": "#db4437"
+              }
+            ],
+            "visibility": [
+              {
+                "condition": "state",
+                "entity": "sensor.fitness_rd545_fett_altersgruppe",
+                "state": "40–59"
+              }
+            ],
+            "grid_options": {
+              "columns": 6,
+              "rows": 3
+            }
+          },
+          {
+            "type": "gauge",
+            "entity": "input_number.tanita_koerperfett",
+            "name": "Körperfett · ca. 12–25 %",
+            "min": 0,
+            "max": 100,
+            "needle": true,
+            "segments": [
+              {
+                "from": 0,
+                "color": "#1e88e5"
+              },
+              {
+                "from": 12,
+                "color": "#43a047"
+              },
+              {
+                "from": 25,
+                "color": "#fbc02d"
+              },
+              {
+                "from": 30,
+                "color": "#db4437"
+              }
+            ],
+            "visibility": [
+              {
+                "condition": "state",
+                "entity": "sensor.fitness_rd545_fett_altersgruppe",
+                "state": "60–79"
+              }
+            ],
+            "grid_options": {
+              "columns": 6,
+              "rows": 3
+            }
+          },
+          {
+            "type": "gauge",
+            "entity": "input_number.tanita_koerperfett",
+            "name": "Körperfett (ohne Altersreferenz)",
+            "min": 0,
+            "max": 100,
+            "needle": true,
+            "visibility": [
+              {
+                "condition": "state",
+                "entity": "sensor.fitness_rd545_fett_altersgruppe",
+                "state": "Keine Referenz"
+              }
+            ],
+            "grid_options": {
+              "columns": 6,
+              "rows": 3
+            }
+          },
+          {
+            "type": "gauge",
+            "entity": "input_number.tanita_koerperwasser",
+            "name": "Körperwasser · 50–65 %",
+            "min": 0,
+            "max": 100,
+            "needle": true,
+            "segments": [
+              {
+                "from": 0,
+                "color": "#ff9800"
+              },
+              {
+                "from": 50,
+                "color": "#43a047"
+              },
+              {
+                "from": 65.1,
+                "color": "#ff9800"
+              }
+            ],
+            "grid_options": {
+              "columns": 6,
+              "rows": 3
+            }
+          },
+          {
+            "type": "gauge",
+            "entity": "input_number.tanita_viszeral_fett",
+            "name": "Viszeralfett · 1–12,5",
+            "min": 1,
+            "max": 59,
+            "needle": true,
+            "segments": [
+              {
+                "from": 1,
+                "color": "#43a047"
+              },
+              {
+                "from": 13,
+                "color": "#db4437"
+              }
+            ],
+            "grid_options": {
+              "columns": 6,
+              "rows": 3
+            }
+          },
+          {
+            "type": "gauge",
+            "entity": "input_number.tanita_metabolisches_alter",
+            "name": "Stoffwechselalter (12–90)",
+            "min": 12,
+            "max": 90,
+            "needle": true,
+            "grid_options": {
+              "columns": 6,
+              "rows": 3
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.garmin_connect_fitness_age",
+            "name": "Fitnessalter (Garmin)",
+            "icon": "mdi:calendar-heart",
+            "color": "purple",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "markdown",
+            "content": {
+              "$template": "dashboard_1_sections_0_cards_10_content.jinja"
+            },
+            "grid_options": {
+              "columns": "full"
+            }
+          }
+        ]
+      },
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "heading",
+            "heading": "Gewicht & Körperzusammensetzung",
+            "icon": "mdi:scale-bathroom"
+          },
+          {
+            "type": "tile",
+            "entity": "input_number.tanita_gewicht",
+            "name": "Körpergewicht",
+            "icon": "mdi:scale-bathroom",
+            "color": "blue",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_fettmasse",
+            "name": "Fettmasse",
+            "icon": "mdi:scale-bathroom",
+            "color": "orange",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_muskelmasse",
+            "name": "Fettfreie Weichteilmasse (Tanita)",
+            "icon": "mdi:human",
+            "color": "teal",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_knochenmasse",
+            "name": "Geschätzte Knochenmineralmasse",
+            "icon": "mdi:bone",
+            "color": "grey",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_fettfreie_masse",
+            "name": "Fettfreie Masse",
+            "icon": "mdi:human",
+            "color": "blue",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_muskelanteil",
+            "name": "Fettfreier Weichteilanteil (Tanita)",
+            "icon": "mdi:human",
+            "color": "teal",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_rd545_koerperbauwert",
+            "name": "Tanita Körperbauwert",
+            "icon": "mdi:human",
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_skelettmuskelmasse_geschaetzt",
+            "name": "Skelettmuskelmasse (geschätzt)",
+            "icon": "mdi:arm-flex",
+            "color": "teal",
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_skelettmuskelanteil_geschaetzt",
+            "name": "Skelettmuskelanteil (geschätzt)",
+            "icon": "mdi:percent",
+            "color": "teal",
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_uebrige_weichteile_geschaetzt",
+            "name": "Übrige fettfreie Weichteile (geschätzt)",
+            "icon": "mdi:human",
+            "grid_options": {
+              "columns": 12,
+              "rows": 1
+            }
+          },
+          {
+            "type": "statistics-graph",
+            "title": "Körperzusammensetzung · Modellschätzung · 30 Tage",
+            "chart_type": "bar-stack",
+            "period": "day",
+            "days_to_show": 30,
+            "stat_types": [
+              "mean"
+            ],
+            "min_y_axis": 0,
+            "entities": [
+              {
+                "entity": "sensor.fitness_skelettmuskelmasse_geschaetzt",
+                "name": "Skelettmuskulatur (geschätzt)",
+                "color": "#00897b"
+              },
+              {
+                "entity": "sensor.fitness_uebrige_weichteile_geschaetzt",
+                "name": "Übrige fettfreie Weichteile",
+                "color": "#8acbc3"
+              },
+              {
+                "entity": "sensor.fitness_koerpermodell_knochenmasse",
+                "name": "Knochenmineralmasse (geschätzt)",
+                "color": "#90a4ae"
+              },
+              {
+                "entity": "sensor.fitness_koerpermodell_fettmasse",
+                "name": "Fettmasse (geschätzt)",
+                "color": "#ff9800"
+              }
+            ],
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "markdown",
+            "content": {
+              "$template": "dashboard_1_sections_1_cards_12_content.jinja"
+            },
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "sensor",
+            "entity": "input_number.tanita_gewicht",
+            "name": "Körpergewicht",
+            "icon": "mdi:scale-bathroom",
+            "graph": "line",
+            "detail": 2,
+            "hours_to_show": 720,
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "sensor",
+            "entity": "input_number.tanita_koerperfett",
+            "name": "Körperfett",
+            "icon": "mdi:percent",
+            "graph": "line",
+            "detail": 2,
+            "hours_to_show": 720,
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "sensor",
+            "entity": "input_number.tanita_muskelmasse",
+            "name": "Fettfreie Weichteilmasse (Tanita)",
+            "icon": "mdi:human",
+            "graph": "line",
+            "detail": 2,
+            "hours_to_show": 720,
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "graph": "line",
+            "type": "sensor",
+            "entity": "sensor.fitness_rd545_bmi",
+            "detail": 1,
+            "grid_options": {
+              "columns": 12
+            },
+            "name": "BMI (Tanita-Gewicht) · 30 Tage",
+            "hours_to_show": 720
+          }
+        ]
+      },
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "heading",
+            "heading": "Körperwasser & Knochenmineralmasse",
+            "icon": "mdi:water"
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_rd545_knochenreferenz",
+            "name": "Knochenreferenz (20–40 J., Mittelwert)",
+            "icon": "mdi:bone",
+            "grid_options": {
+              "columns": "full",
+              "rows": 1
+            }
+          },
+          {
+            "type": "sensor",
+            "entity": "input_number.tanita_koerperwasser",
+            "name": "Körperwasser",
+            "icon": "mdi:water-percent",
+            "graph": "line",
+            "detail": 2,
+            "hours_to_show": 720,
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "sensor",
+            "entity": "input_number.tanita_knochenmasse",
+            "name": "Geschätzte Knochenmineralmasse",
+            "icon": "mdi:bone",
+            "graph": "line",
+            "detail": 2,
+            "hours_to_show": 720,
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "script.waage_sync",
+            "name": "Tanita-Waage synchronisieren",
+            "icon": "mdi:sync",
+            "color": "teal",
+            "features": [
+              {
+                "type": "button"
+              }
+            ],
+            "grid_options": {
+              "columns": "full"
+            }
+          }
+        ]
+      },
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "heading",
+            "heading": "Weitere Körperwerte",
+            "icon": "mdi:human"
+          },
+          {
+            "type": "sensor",
+            "entity": "input_number.tanita_metabolisches_alter",
+            "name": "Metabolisches Alter",
+            "icon": "mdi:calendar-heart",
+            "graph": "line",
+            "detail": 2,
+            "hours_to_show": 720,
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "sensor",
+            "entity": "input_number.tanita_viszeral_fett",
+            "name": "Viszeralfett (Tanita)",
+            "icon": "mdi:human",
+            "graph": "line",
+            "detail": 2,
+            "hours_to_show": 720,
+            "grid_options": {
+              "columns": "full"
+            }
+          }
+        ]
+      },
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "heading",
+            "heading": "Persönliches Profil",
+            "icon": "mdi:account-cog"
+          },
+          {
+            "type": "entities",
+            "title": "Profildaten",
+            "show_header_toggle": false,
+            "entities": [
+              {
+                "entity": "input_datetime.fitness_profil_geburtstag"
+              },
+              {
+                "entity": "sensor.fitness_profil_alter"
+              },
+              {
+                "entity": "input_number.fitness_profil_koerpergroesse"
+              },
+              {
+                "entity": "input_select.fitness_profil_tanita_koerpertyp"
+              },
+              {
+                "entity": "input_select.fitness_profil_referenz"
+              }
+            ],
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "markdown",
+            "content": {
+              "$template": "dashboard_1_sections_4_cards_2_content.jinja"
+            },
+            "grid_options": {
+              "columns": "full"
+            }
+          }
+        ]
+      }
+    ],
+    "cards": []
+  },
+  {
+    "type": "sections",
+    "title": "Fitness",
+    "path": "fitness",
+    "icon": "mdi:run",
+    "max_columns": 3,
+    "sections": [
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "heading",
+            "heading": "Trainingsbereitschaft & Energie",
+            "icon": "mdi:lightning-bolt"
+          },
+          {
+            "type": "gauge",
+            "entity": "sensor.garmin_connect_training_readiness",
+            "name": "Trainingsbereitschaft",
+            "min": 0,
+            "max": 100,
+            "needle": true,
+            "segments": [
+              {
+                "from": 0,
+                "color": "#db4437"
+              },
+              {
+                "from": 25,
+                "color": "#ff9800"
+              },
+              {
+                "from": 50,
+                "color": "#43a047"
+              },
+              {
+                "from": 75,
+                "color": "#2196f3"
+              },
+              {
+                "from": 95,
+                "color": "#9c27b0"
+              }
+            ],
+            "grid_options": {
+              "columns": 6,
+              "rows": 3
+            }
+          },
+          {
+            "type": "gauge",
+            "entity": "sensor.body_battery_most_recent",
+            "name": "Body Battery · Garmin",
+            "min": 5,
+            "max": 100,
+            "needle": true,
+            "segments": [
+              {
+                "from": 5,
+                "color": "#db4437"
+              },
+              {
+                "from": 26,
+                "color": "#ff9800"
+              },
+              {
+                "from": 51,
+                "color": "#ffca28"
+              },
+              {
+                "from": 76,
+                "color": "#43a047"
+              }
+            ],
+            "grid_options": {
+              "columns": 6,
+              "rows": 3
+            },
+            "visibility": [
+              {
+                "condition": "state",
+                "entity": "sensor.body_battery_most_recent",
+                "state_not": [
+                  "unknown",
+                  "unavailable"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "gauge",
+            "entity": "sensor.fitness_body_battery_persoenlich",
+            "name": "Body Battery · persönlich",
+            "min": 5,
+            "max": 100,
+            "needle": true,
+            "segments": [
+              {
+                "from": 5,
+                "color": "#db4437"
+              },
+              {
+                "from": 26,
+                "color": "#ff9800"
+              },
+              {
+                "from": 51,
+                "color": "#ffca28"
+              },
+              {
+                "from": 76,
+                "color": "#43a047"
+              }
+            ],
+            "grid_options": {
+              "columns": 6,
+              "rows": 3
+            },
+            "visibility": [
+              {
+                "condition": "state",
+                "entity": "sensor.fitness_body_battery_persoenlich",
+                "state_not": [
+                  "unknown",
+                  "unavailable"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "gauge",
+            "entity": "sensor.fitness_recovery_bb_index",
+            "name": "Persönlicher Energieindex",
+            "min": 0,
+            "max": 100,
+            "needle": true,
+            "severity": {
+              "red": 0,
+              "yellow": 75,
+              "green": 90
+            },
+            "grid_options": {
+              "columns": 6,
+              "rows": 3
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_recovery_bb_rate",
+            "name": "Nächtliche Laderate",
+            "icon": "mdi:battery-charging",
+            "color": "teal",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_recovery_bb_efficiency",
+            "name": "Relative Ladeeffizienz",
+            "icon": "mdi:battery-charging",
+            "color": "teal",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "sensor",
+            "entity": "sensor.garmin_connect_training_readiness",
+            "name": "Trainingsbereitschaft",
+            "icon": "mdi:lightning-bolt",
+            "graph": "line",
+            "detail": 2,
+            "hours_to_show": 720,
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "history-graph",
+            "title": "Body Battery · Garmin und persönlich",
+            "hours_to_show": 72,
+            "entities": [
+              {
+                "entity": "sensor.body_battery_most_recent",
+                "name": "Garmin"
+              },
+              {
+                "entity": "sensor.fitness_body_battery_persoenlich",
+                "name": "Persönlich (Modell)"
+              }
+            ],
+            "grid_options": {
+              "columns": "full"
+            }
+          }
+        ]
+      },
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "heading",
+            "heading": "Aktivität & Leistungsfähigkeit",
+            "icon": "mdi:shoe-print"
+          },
+          {
+            "type": "sensor",
+            "entity": "sensor.total_steps",
+            "name": "Schritte",
+            "icon": "mdi:shoe-print",
+            "graph": "line",
+            "detail": 2,
+            "hours_to_show": 720,
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "sensor",
+            "entity": "sensor.garmin_connect_vo2_max",
+            "name": "VO₂max",
+            "icon": "mdi:lungs",
+            "graph": "line",
+            "detail": 2,
+            "hours_to_show": 720,
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.garmin_connect_fitness_age",
+            "name": "Fitnessalter",
+            "icon": "mdi:calendar-heart",
+            "color": "purple",
+            "hide_state": false,
+            "vertical": false,
+            "tap_action": {
+              "action": "more-info"
+            },
+            "icon_tap_action": {
+              "action": "more-info"
+            },
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.active_kilocalories",
+            "name": "Aktive Kalorien",
+            "icon": "mdi:fire",
+            "color": "orange",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.active_time",
+            "name": "Aktive Zeit",
+            "icon": "mdi:timer-outline",
+            "color": "teal",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.total_distance_mtr",
+            "name": "Tagesdistanz",
+            "icon": "mdi:map-marker-distance",
+            "color": "teal",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.vigorous_intensity",
+            "name": "Intensive Intensitätsminuten",
+            "icon": "mdi:run",
+            "color": "teal",
+            "vertical": false,
+            "grid_options": {
+              "columns": 12,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.sedentary_time",
+            "name": "Inaktive Zeit",
+            "icon": "mdi:seat",
+            "color": "grey",
+            "vertical": false,
+            "grid_options": {
+              "columns": 12,
+              "rows": 1
+            }
+          }
+        ]
+      },
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "heading",
+            "heading": "Herz & Regeneration",
+            "icon": "mdi:heart-pulse"
+          },
+          {
+            "type": "sensor",
+            "entity": "sensor.resting_heart_rate",
+            "name": "Ruhepuls",
+            "icon": "mdi:heart-pulse",
+            "graph": "line",
+            "detail": 2,
+            "hours_to_show": 720,
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "sensor",
+            "entity": "sensor.garmin_connect_hrv_last_night_5_min_high",
+            "name": "HRV – höchster 5-Minuten-Wert",
+            "icon": "mdi:heart-pulse",
+            "graph": "line",
+            "detail": 2,
+            "hours_to_show": 720,
+            "grid_options": {
+              "columns": "full"
+            }
+          }
+        ]
+      },
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "heading",
+            "heading": "Tagesbelastung & Vitalwerte",
+            "icon": "mdi:heart-pulse"
+          },
+          {
+            "type": "gauge",
+            "entity": "sensor.avg_stress_level",
+            "name": "Stresslevel",
+            "min": 0,
+            "max": 100,
+            "needle": true,
+            "segments": [
+              {
+                "from": 0,
+                "color": "#2196f3"
+              },
+              {
+                "from": 26,
+                "color": "#43a047"
+              },
+              {
+                "from": 51,
+                "color": "#ff9800"
+              },
+              {
+                "from": 76,
+                "color": "#db4437"
+              }
+            ],
+            "grid_options": {
+              "columns": 6,
+              "rows": 3
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.activity_stress_duration",
+            "name": "Aktivitätsstress – Dauer",
+            "icon": "mdi:timer-outline",
+            "color": "orange",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.activity_stress_percentage",
+            "name": "Aktivitätsstress – Anteil",
+            "icon": "mdi:percent",
+            "color": "orange",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.average_spo2",
+            "name": "Ø SpO₂",
+            "icon": "mdi:lungs",
+            "color": "blue",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.stress_qualifier",
+            "name": "Stressbewertung (Garmin)",
+            "icon": "mdi:brain",
+            "color": "orange",
+            "vertical": false
+          },
+          {
+            "type": "tile",
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            },
+            "entity": "sensor.abnormal_hr_counts",
+            "name": "Garmin-Herzfrequenzwarnungen",
+            "icon": "mdi:heart-pulse",
+            "color": "red",
+            "vertical": false,
+            "features_position": "bottom"
+          },
+          {
+            "type": "sensor",
+            "entity": "sensor.avg_stress_level",
+            "name": "Stresslevel · 7 Tage",
+            "icon": "mdi:chart-line",
+            "graph": "line",
+            "detail": 2,
+            "hours_to_show": 168,
+            "grid_options": {
+              "columns": "full"
+            }
+          }
+        ]
+      },
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "heading",
+            "heading": "Stress & Ruhephasen",
+            "icon": "mdi:meditation"
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.stress_duration",
+            "name": "Stressdauer",
+            "icon": "mdi:timer-outline",
+            "color": "orange",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.stress_percentage",
+            "name": "Stressanteil",
+            "icon": "mdi:percent",
+            "color": "orange",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.rest_stress_duration",
+            "name": "Ruhestress – Dauer",
+            "icon": "mdi:timer-outline",
+            "color": "teal",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.rest_stress_percentage",
+            "name": "Ruhestress – Anteil",
+            "icon": "mdi:percent",
+            "color": "teal",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.uncat_stress_duration",
+            "name": "Nicht kategorisierter Stress – Dauer",
+            "icon": "mdi:timer-outline",
+            "color": "grey",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.uncat_stress_percentage",
+            "name": "Nicht kategorisierter Stress – Anteil",
+            "icon": "mdi:percent",
+            "color": "grey",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          }
+        ]
+      }
+    ],
+    "cards": []
+  },
+  {
+    "type": "sections",
+    "title": "Sport",
+    "path": "sport",
+    "icon": "mdi:dumbbell",
+    "max_columns": 3,
+    "sections": [
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "heading",
+            "heading": "Heute & letzte Aktivität",
+            "icon": "mdi:run"
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.total_steps",
+            "name": "Schritte",
+            "icon": "mdi:shoe-print",
+            "color": "teal",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.active_kilocalories",
+            "name": "Aktive Kalorien",
+            "icon": "mdi:fire",
+            "color": "orange",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.active_time",
+            "name": "Aktive Zeit",
+            "icon": "mdi:timer-outline",
+            "color": "teal",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.total_distance_mtr",
+            "name": "Tagesdistanz",
+            "icon": "mdi:map-marker-distance",
+            "color": "teal",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.vigorous_intensity",
+            "name": "Intensive Intensitätsminuten",
+            "icon": "mdi:run",
+            "color": "teal",
+            "vertical": false,
+            "grid_options": {
+              "columns": 12,
+              "rows": 1
+            }
+          },
+          {
+            "type": "markdown",
+            "content": {
+              "$template": "dashboard_3_sections_0_cards_6_content.jinja"
+            },
+            "grid_options": {
+              "columns": "full"
+            }
+          }
+        ]
+      },
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "heading",
+            "heading": "Gehen",
+            "icon": "mdi:walk"
+          },
+          {
+            "type": "markdown",
+            "content": {
+              "$template": "dashboard_3_sections_1_cards_1_content.jinja"
+            },
+            "grid_options": {
+              "columns": "full"
+            }
+          }
+        ]
+      },
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "heading",
+            "heading": "Laufen",
+            "icon": "mdi:run"
+          },
+          {
+            "type": "markdown",
+            "content": {
+              "$template": "dashboard_3_sections_2_cards_1_content.jinja"
+            },
+            "grid_options": {
+              "columns": "full"
+            }
+          }
+        ]
+      },
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "heading",
+            "heading": "Yoga",
+            "icon": "mdi:yoga"
+          },
+          {
+            "type": "markdown",
+            "content": {
+              "$template": "dashboard_3_sections_3_cards_1_content.jinja"
+            },
+            "grid_options": {
+              "columns": "full"
+            }
+          }
+        ]
+      },
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "heading",
+            "heading": "Kraftsport",
+            "icon": "mdi:weight-lifter"
+          },
+          {
+            "type": "markdown",
+            "content": {
+              "$template": "dashboard_3_sections_4_cards_1_content.jinja"
+            },
+            "grid_options": {
+              "columns": "full"
+            }
+          }
+        ]
+      },
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "heading",
+            "heading": "Geplante Trainings",
+            "icon": "mdi:calendar-month"
+          },
+          {
+            "type": "calendar",
+            "title": "Trainingsplan",
+            "initial_view": "listWeek",
+            "entities": [
+              "calendar.garmin_connect_geplante_trainings"
+            ],
+            "grid_options": {
+              "columns": "full"
+            }
+          }
+        ]
+      },
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "heading",
+            "heading": "Energie & Bewegung im Alltag",
+            "icon": "mdi:fire"
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.total_kilocalories",
+            "name": "Kalorien gesamt",
+            "icon": "mdi:fire",
+            "color": "orange",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.active_kilocalories",
+            "name": "Aktive Kalorien",
+            "icon": "mdi:fire",
+            "color": "orange",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.remaining_kilocalories",
+            "name": "Verbleibende Kalorien (Garmin)",
+            "icon": "mdi:food-apple-outline",
+            "color": "blue",
+            "vertical": false,
+            "grid_options": {
+              "columns": 12,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.sedentary_time",
+            "name": "Inaktive Zeit",
+            "icon": "mdi:seat",
+            "color": "grey",
+            "vertical": false,
+            "grid_options": {
+              "columns": 12,
+              "rows": 1
+            }
+          },
+          {
+            "type": "sensor",
+            "entity": "sensor.total_distance_mtr",
+            "name": "Tagesdistanz · 30 Tage",
+            "icon": "mdi:map-marker-distance",
+            "graph": "line",
+            "detail": 2,
+            "hours_to_show": 720,
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "sensor",
+            "entity": "sensor.vigorous_intensity",
+            "name": "Intensive Intensitätsminuten · 30 Tage",
+            "icon": "mdi:run",
+            "graph": "line",
+            "detail": 2,
+            "hours_to_show": 720,
+            "grid_options": {
+              "columns": "full"
+            }
+          }
+        ]
+      },
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "heading",
+            "heading": "Garmin-Erfolge",
+            "icon": "mdi:trophy-outline"
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.badges",
+            "name": "Garmin-Abzeichen",
+            "icon": "mdi:medal-outline",
+            "color": "amber",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.user_level",
+            "name": "Garmin-Level",
+            "icon": "mdi:star-circle-outline",
+            "color": "amber",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.user_points",
+            "name": "Garmin-Punkte",
+            "icon": "mdi:star",
+            "color": "amber",
+            "vertical": false,
+            "grid_options": {
+              "columns": 12,
+              "rows": 1
+            }
+          }
+        ]
+      }
+    ],
+    "cards": []
+  },
+  {
+    "type": "sections",
+    "title": "Schlaf",
+    "path": "schlaf",
+    "icon": "mdi:weather-night",
+    "max_columns": 3,
+    "sections": [
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "heading",
+            "heading": "Schlafqualität & persönliches Ziel",
+            "icon": "mdi:sleep"
+          },
+          {
+            "type": "gauge",
+            "entity": "sensor.fitness_recovery_score_kalibriert",
+            "name": "Persönlicher Sleep Score",
+            "min": 0,
+            "max": 100,
+            "needle": true,
+            "severity": {
+              "red": 0,
+              "yellow": 75,
+              "green": 90
+            },
+            "grid_options": {
+              "columns": 6,
+              "rows": 3
+            },
+            "visibility": [
+              {
+                "condition": "state",
+                "entity": "sensor.fitness_recovery_score_kalibriert",
+                "state_not": [
+                  "unknown",
+                  "unavailable"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "gauge",
+            "entity": "sensor.fitness_schlafdauer_score",
+            "name": "Schlafdauer-Score",
+            "min": 0,
+            "max": 100,
+            "needle": true,
+            "severity": {
+              "red": 0,
+              "yellow": 75,
+              "green": 90
+            },
+            "grid_options": {
+              "columns": 6,
+              "rows": 3
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_recovery_abdeckung",
+            "name": "Recovery-Datenabdeckung",
+            "icon": "mdi:check-decagram",
+            "color": "teal",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.gesamtschlafdauer_formatiert",
+            "name": "Schlafdauer",
+            "icon": "mdi:clock-outline",
+            "color": "indigo",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_schlafzielerreichung",
+            "name": "Zielerreichung",
+            "icon": "mdi:target",
+            "color": "indigo",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_schlafziel_abweichung",
+            "name": "Abweichung vom Ziel",
+            "icon": "mdi:plus-minus-variant",
+            "color": "indigo",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "input_number.fitness_schlafziel",
+            "name": "Persönliches Schlafziel",
+            "icon": "mdi:target",
+            "color": "indigo",
+            "vertical": false,
+            "features": [
+              {
+                "type": "numeric-input",
+                "style": "buttons"
+              }
+            ],
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.sleep_score",
+            "name": "Garmin Sleep Score",
+            "icon": "mdi:moon-waning-crescent",
+            "color": "grey",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_garmin_naeherung",
+            "name": "Garmin-Näherung",
+            "icon": "mdi:brain",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_garmin_zielkorrektur",
+            "name": "Schlafziel-Korrektur",
+            "icon": "mdi:plus-minus-variant",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_recovery_score",
+            "name": "Recovery-Modell (V3)",
+            "icon": "mdi:chart-donut",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.garmin_connect_sleep_need",
+            "name": "Garmin Schlafbedarf · nächste Nacht",
+            "icon": "mdi:bed-clock",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.next_alarm_time",
+            "name": "Nächster Wecker",
+            "icon": "mdi:alarm",
+            "color": "purple",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_schlafdauer_mittel_7_tage",
+            "name": "Ø Schlafdauer · 7 Tage",
+            "icon": "mdi:chart-line",
+            "color": "blue",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_schlafdauer_score_7_tage",
+            "name": "Ø Dauer-Score · 7 Tage",
+            "icon": "mdi:chart-timeline-variant",
+            "color": "indigo",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_schlafzielquote_30_tage",
+            "name": "Ziel erreicht · 30 Tage",
+            "icon": "mdi:calendar-check",
+            "color": "indigo",
+            "vertical": false,
+            "grid_options": {
+              "columns": 12,
+              "rows": 1
+            }
+          },
+          {
+            "type": "markdown",
+            "content": "Dauer-Score: Zielerreichung, max. 100. 7-/30-Tage-Werte: nur archivierte Nächte.",
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "sensor",
+            "entity": "sensor.sleep_score",
+            "name": "Garmin Sleep Score – Verlauf",
+            "icon": "mdi:moon-waning-crescent",
+            "graph": "line",
+            "detail": 2,
+            "hours_to_show": 720,
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "markdown",
+            "content": {
+              "$template": "dashboard_4_sections_0_cards_19_content.jinja"
+            },
+            "grid_options": {
+              "columns": "full"
+            }
+          }
+        ]
+      },
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "heading",
+            "heading": "Recovery-Teilbewertungen (separates Modell)",
+            "icon": "mdi:chart-donut"
+          },
+          {
+            "type": "gauge",
+            "entity": "sensor.fitness_recovery_score_dauer",
+            "name": "Dauer",
+            "min": 0,
+            "max": 100,
+            "needle": true,
+            "severity": {
+              "red": 0,
+              "yellow": 75,
+              "green": 90
+            },
+            "grid_options": {
+              "columns": 6,
+              "rows": 3
+            },
+            "visibility": [
+              {
+                "condition": "state",
+                "entity": "sensor.fitness_recovery_score_dauer",
+                "state_not": [
+                  "unknown",
+                  "unavailable"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "gauge",
+            "entity": "sensor.fitness_recovery_score_phasen",
+            "name": "Schlafphasen",
+            "min": 0,
+            "max": 100,
+            "needle": true,
+            "severity": {
+              "red": 0,
+              "yellow": 75,
+              "green": 90
+            },
+            "grid_options": {
+              "columns": 6,
+              "rows": 3
+            },
+            "visibility": [
+              {
+                "condition": "state",
+                "entity": "sensor.fitness_recovery_score_phasen",
+                "state_not": [
+                  "unknown",
+                  "unavailable"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "gauge",
+            "entity": "sensor.fitness_recovery_score_regeneration",
+            "name": "Regeneration",
+            "min": 0,
+            "max": 100,
+            "needle": true,
+            "severity": {
+              "red": 0,
+              "yellow": 75,
+              "green": 90
+            },
+            "grid_options": {
+              "columns": 6,
+              "rows": 3
+            },
+            "visibility": [
+              {
+                "condition": "state",
+                "entity": "sensor.fitness_recovery_score_regeneration",
+                "state_not": [
+                  "unknown",
+                  "unavailable"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "gauge",
+            "entity": "sensor.fitness_recovery_score_kontinuitaet",
+            "name": "Kontinuität",
+            "min": 0,
+            "max": 100,
+            "needle": true,
+            "severity": {
+              "red": 0,
+              "yellow": 75,
+              "green": 90
+            },
+            "grid_options": {
+              "columns": 6,
+              "rows": 3
+            },
+            "visibility": [
+              {
+                "condition": "state",
+                "entity": "sensor.fitness_recovery_score_kontinuitaet",
+                "state_not": [
+                  "unknown",
+                  "unavailable"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "gauge",
+            "entity": "sensor.fitness_recovery_score_rhythmus",
+            "name": "Regelmäßigkeit",
+            "min": 0,
+            "max": 100,
+            "needle": true,
+            "severity": {
+              "red": 0,
+              "yellow": 75,
+              "green": 90
+            },
+            "grid_options": {
+              "columns": 6,
+              "rows": 3
+            },
+            "visibility": [
+              {
+                "condition": "state",
+                "entity": "sensor.fitness_recovery_score_rhythmus",
+                "state_not": [
+                  "unknown",
+                  "unavailable"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "gauge",
+            "entity": "sensor.fitness_recovery_score_wohlbefinden",
+            "name": "Wohlbefinden",
+            "min": 0,
+            "max": 100,
+            "needle": true,
+            "severity": {
+              "red": 0,
+              "yellow": 75,
+              "green": 90
+            },
+            "grid_options": {
+              "columns": 6,
+              "rows": 3
+            },
+            "visibility": [
+              {
+                "condition": "state",
+                "entity": "sensor.fitness_recovery_score_wohlbefinden",
+                "state_not": [
+                  "unknown",
+                  "unavailable"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "markdown",
+            "content": {
+              "$template": "dashboard_4_sections_1_cards_7_content.jinja"
+            },
+            "grid_options": {
+              "columns": "full"
+            }
+          }
+        ]
+      },
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "heading",
+            "heading": "Garmin-Kalibrierung · V4",
+            "icon": "mdi:brain"
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_garmin_original_nacht",
+            "name": "Garmin · bewertete Nacht",
+            "icon": "mdi:moon-waning-crescent",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_garmin_naeherung",
+            "name": "Unabhängige Schätzung",
+            "icon": "mdi:brain",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_garmin_abweichung",
+            "name": "Schätzfehler (Punkte)",
+            "icon": "mdi:chart-line",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_garmin_zielkorrektur",
+            "name": "Zielkorrektur (Punkte)",
+            "icon": "mdi:chart-line",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "entities",
+            "title": "Kalibrierungsparameter",
+            "entities": [
+              "input_number.fitness_recovery_kalibrierung_vergleichsziel",
+              "input_number.fitness_recovery_kalibrierung_dauergewicht",
+              "input_boolean.fitness_recovery_kalibrierung_unabhaengig"
+            ],
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "markdown",
+            "content": {
+              "$template": "dashboard_4_sections_2_cards_6_content.jinja"
+            },
+            "grid_options": {
+              "columns": "full"
+            }
+          }
+        ]
+      },
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "heading",
+            "heading": "Schlafphasen",
+            "icon": "mdi:chart-timeline-variant"
+          },
+          {
+            "type": "tile",
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            },
+            "entity": "sensor.tiefschlaf_formatiert",
+            "name": "Tiefschlaf",
+            "icon": "mdi:power-sleep",
+            "color": "indigo",
+            "hide_state": false,
+            "vertical": false,
+            "tap_action": {
+              "action": "more-info"
+            },
+            "icon_tap_action": {
+              "action": "more-info"
+            },
+            "features_position": "bottom"
+          },
+          {
+            "type": "tile",
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            },
+            "entity": "sensor.leichtschlaf_formatiert",
+            "name": "Leichtschlaf",
+            "icon": "mdi:weather-night",
+            "color": "blue",
+            "hide_state": false,
+            "vertical": false,
+            "tap_action": {
+              "action": "more-info"
+            },
+            "icon_tap_action": {
+              "action": "more-info"
+            },
+            "features_position": "bottom"
+          },
+          {
+            "type": "tile",
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            },
+            "entity": "sensor.rem_schlaf_formatiert",
+            "name": "REM-Schlaf",
+            "icon": "mdi:brain",
+            "color": "purple",
+            "hide_state": false,
+            "vertical": false,
+            "tap_action": {
+              "action": "more-info"
+            },
+            "icon_tap_action": {
+              "action": "more-info"
+            },
+            "features_position": "bottom"
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.garmin_connect_awake_time",
+            "name": "Wachzeit",
+            "icon": "mdi:weather-sunset-up",
+            "color": "pink",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.garmin_connect_aufwachphasen_im_schlaf",
+            "name": "Aufwachphasen",
+            "icon": "mdi:eye-outline",
+            "color": "grey",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.garmin_connect_unmeasurable_sleep",
+            "name": "Nicht messbarer Schlaf",
+            "icon": "mdi:help-circle-outline",
+            "color": "grey",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "markdown",
+            "content": "**Noch keine archivierten Nächte.** Nach der Garmin-Synchronisierung die heutige Nacht einmal speichern. Die Live-Bewertung ist bereits unabhängig davon verfügbar.",
+            "visibility": [
+              {
+                "condition": "numeric_state",
+                "entity": "sensor.fitness_recovery_auswertung",
+                "below": 1
+              }
+            ],
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "custom:apexcharts-card",
+            "graph_span": "30d",
+            "span": {
+              "end": "day"
+            },
+            "header": {
+              "show": true,
+              "title": "Schlafphasen · 30 Tage",
+              "show_states": false
+            },
+            "stacked": true,
+            "cache": false,
+            "update_interval": "1min",
+            "yaxis": [
+              {
+                "min": 0,
+                "decimals": 1
+              }
+            ],
+            "all_series_config": {
+              "float_precision": 2,
+              "show": {
+                "legend_value": false
+              }
+            },
+            "apex_config": {
+              "chart": {
+                "height": 280
+              },
+              "plotOptions": {
+                "bar": {
+                  "columnWidth": "75%"
+                }
+              },
+              "xaxis": {
+                "labels": {
+                  "format": "dd.MM.",
+                  "datetimeUTC": false
+                }
+              },
+              "legend": {
+                "position": "bottom"
+              }
+            },
+            "series": [
+              {
+                "entity": "sensor.fitness_schlafarchiv",
+                "name": "Tiefschlaf",
+                "color": "#1976d2",
+                "type": "column",
+                "unit": "h"
+              },
+              {
+                "entity": "sensor.fitness_schlafarchiv",
+                "name": "Leichtschlaf",
+                "color": "#42a5f5",
+                "type": "column",
+                "unit": "h"
+              },
+              {
+                "entity": "sensor.fitness_schlafarchiv",
+                "name": "REM-Schlaf",
+                "color": "#b52cbe",
+                "type": "column",
+                "unit": "h"
+              },
+              {
+                "entity": "sensor.fitness_schlafarchiv",
+                "name": "Nicht zugeordnet",
+                "color": "#90a4ae",
+                "type": "column",
+                "unit": "h"
+              }
+            ],
+            "grid_options": {
+              "columns": "full"
+            },
+            "visibility": [
+              {
+                "condition": "numeric_state",
+                "entity": "sensor.fitness_recovery_auswertung",
+                "above": 0
+              }
+            ]
+          },
+          {
+            "type": "markdown",
+            "content": {
+              "$template": "dashboard_4_sections_3_cards_9_content.jinja"
+            },
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "button",
+            "entity": "script.fitness_schlafnacht_speichern",
+            "name": "Heutige Nacht speichern / korrigieren",
+            "icon": "mdi:content-save-outline",
+            "show_state": false,
+            "tap_action": {
+              "action": "perform-action",
+              "perform_action": "script.turn_on",
+              "target": {
+                "entity_id": "script.fitness_schlafnacht_speichern"
+              },
+              "confirmation": {
+                "text": "Gehören die aktuell angezeigten Garmin-Schlafwerte zur heute beendeten Nacht?"
+              }
+            },
+            "grid_options": {
+              "columns": "full"
+            }
+          }
+        ]
+      },
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "heading",
+            "heading": "Nächtliche Vitalwerte",
+            "icon": "mdi:heart-pulse"
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.garmin_connect_hrv_last_night_average",
+            "name": "HFV · Nachtmittel",
+            "icon": "mdi:heart-pulse",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.garmin_connect_durchschnittlicher_stress_im_schlaf",
+            "name": "Stress im Schlaf Ø",
+            "icon": "mdi:chart-line",
+            "color": "orange",
+            "hide_state": false,
+            "vertical": false,
+            "tap_action": {
+              "action": "more-info"
+            },
+            "icon_tap_action": {
+              "action": "more-info"
+            },
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.garmin_connect_unruhige_momente_im_schlaf",
+            "name": "Unruhige Momente",
+            "icon": "mdi:sleep-off",
+            "color": "orange",
+            "hide_state": false,
+            "vertical": false,
+            "tap_action": {
+              "action": "more-info"
+            },
+            "icon_tap_action": {
+              "action": "more-info"
+            },
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.garmin_connect_durchschnittliche_herzfrequenz_im_schlaf",
+            "name": "Herzfrequenz im Schlaf Ø",
+            "icon": "mdi:heart-pulse",
+            "color": "red",
+            "hide_state": false,
+            "vertical": false,
+            "tap_action": {
+              "action": "more-info"
+            },
+            "icon_tap_action": {
+              "action": "more-info"
+            },
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.garmin_connect_durchschnittliche_atemfrequenz_im_schlaf",
+            "name": "Atemfrequenz im Schlaf Ø",
+            "icon": "mdi:lungs",
+            "color": "cyan",
+            "hide_state": false,
+            "vertical": false,
+            "tap_action": {
+              "action": "more-info"
+            },
+            "icon_tap_action": {
+              "action": "more-info"
+            },
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.garmin_connect_body_battery_veranderung_im_schlaf",
+            "name": "Body Battery – Veränderung",
+            "icon": "mdi:battery-plus-outline",
+            "color": "green",
+            "hide_state": false,
+            "vertical": false,
+            "tap_action": {
+              "action": "more-info"
+            },
+            "icon_tap_action": {
+              "action": "more-info"
+            },
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "sensor",
+            "entity": "sensor.garmin_connect_durchschnittliche_herzfrequenz_im_schlaf",
+            "name": "Herzfrequenz im Schlaf Ø",
+            "icon": "mdi:heart-pulse",
+            "graph": "line",
+            "detail": 2,
+            "hours_to_show": 720,
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "sensor",
+            "entity": "sensor.garmin_connect_durchschnittlicher_stress_im_schlaf",
+            "name": "Stress im Schlaf Ø",
+            "icon": "mdi:chart-line",
+            "graph": "line",
+            "detail": 2,
+            "hours_to_show": 720,
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "sensor",
+            "entity": "sensor.garmin_connect_durchschnittliche_atemfrequenz_im_schlaf",
+            "name": "Atemfrequenz im Schlaf Ø",
+            "icon": "mdi:lungs",
+            "graph": "line",
+            "detail": 2,
+            "hours_to_show": 720,
+            "grid_options": {
+              "columns": "full"
+            }
+          }
+        ]
+      },
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "heading",
+            "heading": "Body Battery & persönliche Energie",
+            "icon": "mdi:battery-heart-variant"
+          },
+          {
+            "type": "gauge",
+            "entity": "sensor.fitness_recovery_bb_index",
+            "name": "Persönlicher Energieindex",
+            "min": 0,
+            "max": 100,
+            "needle": true,
+            "severity": {
+              "red": 0,
+              "yellow": 75,
+              "green": 90
+            },
+            "grid_options": {
+              "columns": 6,
+              "rows": 3
+            },
+            "visibility": [
+              {
+                "condition": "state",
+                "entity": "sensor.fitness_recovery_bb_index",
+                "state_not": [
+                  "unknown",
+                  "unavailable"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "gauge",
+            "entity": "sensor.body_battery_most_recent",
+            "name": "Body Battery · Garmin",
+            "min": 5,
+            "max": 100,
+            "needle": true,
+            "segments": [
+              {
+                "from": 5,
+                "color": "#db4437"
+              },
+              {
+                "from": 26,
+                "color": "#ff9800"
+              },
+              {
+                "from": 51,
+                "color": "#ffca28"
+              },
+              {
+                "from": 76,
+                "color": "#43a047"
+              }
+            ],
+            "grid_options": {
+              "columns": 6,
+              "rows": 3
+            },
+            "visibility": [
+              {
+                "condition": "state",
+                "entity": "sensor.body_battery_most_recent",
+                "state_not": [
+                  "unknown",
+                  "unavailable"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "gauge",
+            "entity": "sensor.fitness_body_battery_persoenlich",
+            "name": "Body Battery · persönlich",
+            "min": 5,
+            "max": 100,
+            "needle": true,
+            "segments": [
+              {
+                "from": 5,
+                "color": "#db4437"
+              },
+              {
+                "from": 26,
+                "color": "#ff9800"
+              },
+              {
+                "from": 51,
+                "color": "#ffca28"
+              },
+              {
+                "from": 76,
+                "color": "#43a047"
+              }
+            ],
+            "grid_options": {
+              "columns": 6,
+              "rows": 3
+            },
+            "visibility": [
+              {
+                "condition": "state",
+                "entity": "sensor.fitness_body_battery_persoenlich",
+                "state_not": [
+                  "unknown",
+                  "unavailable"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_bb_garmin_tagesminimum",
+            "name": "Garmin Tagesminimum",
+            "icon": "mdi:battery-low",
+            "color": "teal",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            },
+            "visibility": [
+              {
+                "condition": "state",
+                "entity": "sensor.fitness_bb_garmin_tagesminimum",
+                "state_not": [
+                  "unknown",
+                  "unavailable"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_bb_tagesminimum",
+            "name": "Persönliches Tagesminimum (beobachtet)",
+            "icon": "mdi:battery-low",
+            "color": "teal",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_bb_garmin_tagesmaximum",
+            "name": "Garmin Tagesmaximum",
+            "icon": "mdi:battery-high",
+            "color": "teal",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            },
+            "visibility": [
+              {
+                "condition": "state",
+                "entity": "sensor.fitness_bb_garmin_tagesmaximum",
+                "state_not": [
+                  "unknown",
+                  "unavailable"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_bb_tagesmaximum",
+            "name": "Persönliches Tagesmaximum (beobachtet)",
+            "icon": "mdi:battery-high",
+            "color": "teal",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_bb_korrektur",
+            "name": "Aktuelle Schlafzielkorrektur",
+            "icon": "mdi:delta",
+            "color": "teal",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_bb_nachtgewinn_persoenlich",
+            "name": "Persönlicher Nachtgewinn (Modell)",
+            "icon": "mdi:battery-plus",
+            "color": "teal",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_bb_ladefaktor",
+            "name": "Ladefaktor Vergleich / Ziel",
+            "icon": "mdi:calculator",
+            "color": "teal",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_recovery_bb_gain",
+            "name": "Nächtlicher Garmin-Gewinn",
+            "icon": "mdi:battery-plus",
+            "color": "teal",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_recovery_bb_rate",
+            "name": "Laderate",
+            "icon": "mdi:battery-charging",
+            "color": "teal",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_recovery_bb_reference",
+            "name": "Persönliche Referenzrate",
+            "icon": "mdi:chart-line",
+            "color": "teal",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_recovery_bb_efficiency",
+            "name": "Relative Ladeeffizienz",
+            "icon": "mdi:percent",
+            "color": "teal",
+            "vertical": false,
+            "grid_options": {
+              "columns": 6,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_recovery_bb_projection",
+            "name": "Gewinn bei persönlichem Schlafziel",
+            "icon": "mdi:target",
+            "color": "teal",
+            "vertical": false,
+            "grid_options": {
+              "columns": 12,
+              "rows": 1
+            }
+          },
+          {
+            "type": "tile",
+            "entity": "sensor.fitness_recovery_bb_equiv8",
+            "name": "Rechnerischer 8-h-Vergleichsgewinn",
+            "icon": "mdi:target",
+            "color": "teal",
+            "vertical": false,
+            "grid_options": {
+              "columns": 12,
+              "rows": 1
+            }
+          },
+          {
+            "type": "entities",
+            "title": "Garmin Body Battery · Heute / Gestern",
+            "entities": [
+              {
+                "entity": "sensor.body_battery_charged",
+                "name": "Heute geladen"
+              },
+              {
+                "entity": "sensor.body_battery_drained",
+                "name": "Heute verbraucht"
+              },
+              {
+                "entity": "sensor.garmin_connect_body_battery_tiefstwert_gestern",
+                "name": "Gestern Minimum"
+              },
+              {
+                "entity": "sensor.garmin_connect_body_battery_hochstwert_gestern",
+                "name": "Gestern Maximum"
+              },
+              {
+                "entity": "sensor.garmin_connect_body_battery_geladen_gestern",
+                "name": "Gestern geladen"
+              },
+              {
+                "entity": "sensor.garmin_connect_body_battery_verbraucht_gestern",
+                "name": "Gestern verbraucht"
+              }
+            ],
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "markdown",
+            "content": {
+              "$template": "dashboard_4_sections_5_cards_18_content.jinja"
+            },
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "markdown",
+            "content": {
+              "$template": "dashboard_4_sections_5_cards_19_content.jinja"
+            },
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "history-graph",
+            "title": "Body Battery · Garmin und persönlich",
+            "hours_to_show": 72,
+            "entities": [
+              {
+                "entity": "sensor.body_battery_most_recent",
+                "name": "Garmin"
+              },
+              {
+                "entity": "sensor.fitness_body_battery_persoenlich",
+                "name": "Persönlich (Modell)"
+              }
+            ],
+            "grid_options": {
+              "columns": "full"
+            }
+          }
+        ]
+      },
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "heading",
+            "heading": "Lernstatus & persönliche Referenzen",
+            "icon": "mdi:brain"
+          },
+          {
+            "type": "markdown",
+            "content": {
+              "$template": "dashboard_4_sections_6_cards_1_content.jinja"
+            },
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "markdown",
+            "content": {
+              "$template": "dashboard_4_sections_6_cards_2_content.jinja"
+            },
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "markdown",
+            "content": {
+              "$template": "dashboard_4_sections_6_cards_3_content.jinja"
+            },
+            "grid_options": {
+              "columns": "full"
+            }
+          }
+        ]
+      },
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "heading",
+            "heading": "Persönliche Rückmeldung",
+            "icon": "mdi:account-heart"
+          },
+          {
+            "type": "entities",
+            "entities": [
+              {
+                "entity": "input_number.fitness_recovery_morgen"
+              },
+              {
+                "entity": "input_number.fitness_recovery_wachheit"
+              }
+            ],
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "button",
+            "entity": "script.fitness_recovery_morgen_speichern",
+            "name": "Morgens speichern",
+            "icon": "mdi:weather-sunset-up",
+            "tap_action": {
+              "action": "perform-action",
+              "perform_action": "script.turn_on",
+              "target": {
+                "entity_id": "script.fitness_recovery_morgen_speichern"
+              }
+            },
+            "grid_options": {
+              "columns": 6,
+              "rows": 2
+            }
+          },
+          {
+            "type": "button",
+            "entity": "script.fitness_recovery_wachheit_speichern",
+            "name": "Tageswachheit speichern",
+            "icon": "mdi:weather-sunny",
+            "tap_action": {
+              "action": "perform-action",
+              "perform_action": "script.turn_on",
+              "target": {
+                "entity_id": "script.fitness_recovery_wachheit_speichern"
+              }
+            },
+            "grid_options": {
+              "columns": 6,
+              "rows": 2
+            }
+          },
+          {
+            "type": "markdown",
+            "content": {
+              "$template": "dashboard_4_sections_7_cards_4_content.jinja"
+            },
+            "grid_options": {
+              "columns": "full"
+            }
+          }
+        ]
+      },
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "heading",
+            "heading": "Schlaf- & Lernparameter",
+            "icon": "mdi:tune"
+          },
+          {
+            "type": "entities",
+            "title": "Ziel und Referenzfenster",
+            "entities": [
+              "input_number.fitness_schlafziel",
+              "input_number.fitness_recovery_referenz_tage",
+              "input_number.fitness_recovery_langzeit_tage",
+              "input_number.fitness_recovery_min_naechte"
+            ],
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "entities",
+            "title": "Recovery-Modell: Gewichtungen (relativ)",
+            "entities": [
+              "input_number.fitness_recovery_gewicht_dauer",
+              "input_number.fitness_recovery_gewicht_phasen",
+              "input_number.fitness_recovery_gewicht_regeneration",
+              "input_number.fitness_recovery_gewicht_kontinuitaet",
+              "input_number.fitness_recovery_gewicht_rhythmus",
+              "input_number.fitness_recovery_gewicht_wohlbefinden"
+            ],
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "button",
+            "name": "Recovery-Standardwerte wiederherstellen",
+            "icon": "mdi:restore",
+            "entity": "script.fitness_recovery_standardwerte",
+            "tap_action": {
+              "action": "perform-action",
+              "perform_action": "script.turn_on",
+              "target": {
+                "entity_id": "script.fitness_recovery_standardwerte"
+              },
+              "confirmation": {
+                "text": "Referenzfenster, Gewichte und Eingaberegler zurücksetzen? Schlafziel und Archive bleiben erhalten."
+              }
+            },
+            "grid_options": {
+              "columns": "full",
+              "rows": 2
+            }
+          },
+          {
+            "type": "entities",
+            "title": "Datenquellen & Archivierung",
+            "entities": [
+              "input_boolean.fitness_recovery_auto",
+              "input_text.fitness_recovery_aufwach_entitaet",
+              "input_text.fitness_recovery_einschlaf_entitaet",
+              "input_text.fitness_recovery_hrv_entitaet",
+              "input_text.fitness_recovery_bb_start_entitaet",
+              "input_text.fitness_recovery_bb_ende_entitaet"
+            ],
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "entities",
+            "title": "Optionale manuelle Schlafzeiten",
+            "entities": [
+              "input_boolean.fitness_recovery_manuelle_zeiten",
+              "input_datetime.fitness_recovery_manuell_einschlafen",
+              "input_datetime.fitness_recovery_manuell_aufwachen"
+            ],
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "markdown",
+            "content": "Nur tatsächliche Schlafzeiten und Nacht-Batteriestände zuordnen. HFV: Nachtmittel in ms. Gewicht 0 = deaktiviert.\n\nLangzeitfenster ≥ Kurzzeitfenster; Mindestnächte müssen hineinpassen. Automatik: bestätigtes Datum, bei Zeitstempel frühestens 30 Min. nach Aufwachen.\n\nOhne Datumsquelle: manuell speichern; optional Schlafzeiten setzen und Schalter aktivieren. Aufwachdatum = heute.",
+            "grid_options": {
+              "columns": "full"
+            }
+          }
+        ]
+      },
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "heading",
+            "heading": "Nachtverlauf · 30 Tage",
+            "icon": "mdi:chart-line"
+          },
+          {
+            "type": "markdown",
+            "content": "**Noch keine archivierten Nächte.** Nach der Garmin-Synchronisierung die heutige Nacht einmal speichern. Die Live-Bewertung ist bereits unabhängig davon verfügbar.",
+            "visibility": [
+              {
+                "condition": "numeric_state",
+                "entity": "sensor.fitness_recovery_auswertung",
+                "below": 1
+              }
+            ],
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "custom:apexcharts-card",
+            "graph_span": "30d",
+            "span": {
+              "end": "day"
+            },
+            "header": {
+              "show": true,
+              "title": "HFV · Nachtmittel",
+              "show_states": false
+            },
+            "cache": false,
+            "update_interval": "1min",
+            "all_series_config": {
+              "float_precision": 2,
+              "show": {
+                "legend_value": false
+              }
+            },
+            "apex_config": {
+              "chart": {
+                "height": 235
+              },
+              "xaxis": {
+                "labels": {
+                  "format": "dd.MM.",
+                  "datetimeUTC": false
+                }
+              },
+              "stroke": {
+                "curve": "straight"
+              },
+              "legend": {
+                "position": "bottom"
+              },
+              "markers": {
+                "size": 3
+              }
+            },
+            "series": [
+              {
+                "entity": "sensor.fitness_schlafarchiv",
+                "name": "HFV",
+                "color": "#26a69a",
+                "unit": "ms",
+                "type": "line"
+              }
+            ],
+            "grid_options": {
+              "columns": "full"
+            },
+            "yaxis": [
+              {
+                "min": 0
+              }
+            ],
+            "visibility": [
+              {
+                "condition": "numeric_state",
+                "entity": "sensor.fitness_recovery_auswertung",
+                "above": 0
+              }
+            ]
+          },
+          {
+            "type": "custom:apexcharts-card",
+            "graph_span": "30d",
+            "span": {
+              "end": "day"
+            },
+            "header": {
+              "show": true,
+              "title": "Ruhepuls & nächtlicher Puls",
+              "show_states": false
+            },
+            "cache": false,
+            "update_interval": "1min",
+            "all_series_config": {
+              "float_precision": 2,
+              "show": {
+                "legend_value": false
+              }
+            },
+            "apex_config": {
+              "chart": {
+                "height": 235
+              },
+              "xaxis": {
+                "labels": {
+                  "format": "dd.MM.",
+                  "datetimeUTC": false
+                }
+              },
+              "stroke": {
+                "curve": "straight"
+              },
+              "legend": {
+                "position": "bottom"
+              },
+              "markers": {
+                "size": 3
+              }
+            },
+            "series": [
+              {
+                "entity": "sensor.fitness_schlafarchiv",
+                "name": "Ruhepuls",
+                "color": "#e53935",
+                "unit": "bpm",
+                "type": "line"
+              },
+              {
+                "entity": "sensor.fitness_schlafarchiv",
+                "name": "Schlafpuls",
+                "color": "#ff9800",
+                "unit": "bpm",
+                "type": "line"
+              }
+            ],
+            "grid_options": {
+              "columns": "full"
+            },
+            "visibility": [
+              {
+                "condition": "numeric_state",
+                "entity": "sensor.fitness_recovery_auswertung",
+                "above": 0
+              }
+            ]
+          },
+          {
+            "type": "custom:apexcharts-card",
+            "graph_span": "30d",
+            "span": {
+              "end": "day"
+            },
+            "header": {
+              "show": true,
+              "title": "Nächtlicher Stress",
+              "show_states": false
+            },
+            "cache": false,
+            "update_interval": "1min",
+            "all_series_config": {
+              "float_precision": 2,
+              "show": {
+                "legend_value": false
+              }
+            },
+            "apex_config": {
+              "chart": {
+                "height": 235
+              },
+              "xaxis": {
+                "labels": {
+                  "format": "dd.MM.",
+                  "datetimeUTC": false
+                }
+              },
+              "stroke": {
+                "curve": "straight"
+              },
+              "legend": {
+                "position": "bottom"
+              },
+              "markers": {
+                "size": 3
+              }
+            },
+            "series": [
+              {
+                "entity": "sensor.fitness_schlafarchiv",
+                "name": "Stress",
+                "color": "#ff9800",
+                "unit": "",
+                "type": "line"
+              }
+            ],
+            "grid_options": {
+              "columns": "full"
+            },
+            "yaxis": [
+              {
+                "min": 0
+              }
+            ],
+            "visibility": [
+              {
+                "condition": "numeric_state",
+                "entity": "sensor.fitness_recovery_auswertung",
+                "above": 0
+              }
+            ]
+          },
+          {
+            "type": "custom:apexcharts-card",
+            "graph_span": "30d",
+            "span": {
+              "end": "day"
+            },
+            "header": {
+              "show": true,
+              "title": "Body Battery · Ladegewinn pro Schlafstunde",
+              "show_states": false
+            },
+            "cache": false,
+            "update_interval": "1min",
+            "all_series_config": {
+              "float_precision": 2,
+              "show": {
+                "legend_value": false
+              }
+            },
+            "apex_config": {
+              "chart": {
+                "height": 235
+              },
+              "xaxis": {
+                "labels": {
+                  "format": "dd.MM.",
+                  "datetimeUTC": false
+                }
+              },
+              "stroke": {
+                "curve": "straight"
+              },
+              "legend": {
+                "position": "bottom"
+              },
+              "markers": {
+                "size": 3
+              }
+            },
+            "series": [
+              {
+                "entity": "sensor.fitness_schlafarchiv",
+                "name": "Laderate",
+                "color": "#26a69a",
+                "unit": "Pkt./h",
+                "type": "line"
+              }
+            ],
+            "grid_options": {
+              "columns": "full"
+            },
+            "visibility": [
+              {
+                "condition": "numeric_state",
+                "entity": "sensor.fitness_recovery_auswertung",
+                "above": 0
+              }
+            ]
+          },
+          {
+            "type": "custom:apexcharts-card",
+            "graph_span": "30d",
+            "span": {
+              "end": "day"
+            },
+            "header": {
+              "show": true,
+              "title": "Garmin Sleep Score · archiviert",
+              "show_states": false
+            },
+            "cache": false,
+            "update_interval": "1min",
+            "all_series_config": {
+              "float_precision": 2,
+              "show": {
+                "legend_value": false
+              }
+            },
+            "apex_config": {
+              "chart": {
+                "height": 235
+              },
+              "xaxis": {
+                "labels": {
+                  "format": "dd.MM.",
+                  "datetimeUTC": false
+                }
+              },
+              "stroke": {
+                "curve": "straight"
+              },
+              "legend": {
+                "position": "bottom"
+              },
+              "markers": {
+                "size": 3
+              }
+            },
+            "series": [
+              {
+                "entity": "sensor.fitness_schlafarchiv",
+                "name": "Garmin",
+                "color": "#9c27b0",
+                "unit": "",
+                "type": "line"
+              }
+            ],
+            "grid_options": {
+              "columns": "full"
+            },
+            "yaxis": [
+              {
+                "min": 0
+              }
+            ],
+            "visibility": [
+              {
+                "condition": "numeric_state",
+                "entity": "sensor.fitness_recovery_auswertung",
+                "above": 0
+              }
+            ]
+          },
+          {
+            "type": "markdown",
+            "content": "Archivierte Rohwerte; keine rückwirkende Neuberechnung früherer Gesamtscores.",
+            "grid_options": {
+              "columns": "full"
+            }
+          }
+        ]
+      },
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "heading",
+            "heading": "Tagesbelastung & Lernzusammenhänge",
+            "icon": "mdi:run"
+          },
+          {
+            "type": "entities",
+            "title": "Optionale Tagesdaten",
+            "entities": [
+              "input_boolean.fitness_recovery_tagesauto",
+              "input_text.fitness_recovery_bb_drain_entitaet",
+              "input_text.fitness_recovery_traininglast_entitaet"
+            ],
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "button",
+            "entity": "script.fitness_recovery_tag_speichern",
+            "name": "Heutige Tagesdaten speichern",
+            "icon": "mdi:content-save-outline",
+            "tap_action": {
+              "action": "perform-action",
+              "perform_action": "script.turn_on",
+              "target": {
+                "entity_id": "script.fitness_recovery_tag_speichern"
+              }
+            },
+            "grid_options": {
+              "columns": "full",
+              "rows": 2
+            }
+          },
+          {
+            "type": "button",
+            "entity": "script.fitness_recovery_vortag_bb_speichern",
+            "name": "Garmin Body Battery gestern übernehmen",
+            "icon": "mdi:calendar-arrow-left",
+            "tap_action": {
+              "action": "perform-action",
+              "perform_action": "script.turn_on",
+              "target": {
+                "entity_id": "script.fitness_recovery_vortag_bb_speichern"
+              }
+            },
+            "grid_options": {
+              "columns": "full",
+              "rows": 1
+            }
+          },
+          {
+            "type": "markdown",
+            "content": {
+              "$template": "dashboard_4_sections_10_cards_4_content.jinja"
+            },
+            "grid_options": {
+              "columns": "full"
+            }
+          }
+        ]
+      }
+    ],
+    "cards": []
+  },
+  {
+    "type": "sections",
+    "title": "Food",
+    "path": "food",
+    "icon": "mdi:food-apple",
+    "max_columns": 3,
+    "sections": [
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "heading",
+            "heading": "Kalorien · heute",
+            "icon": "mdi:fire",
+            "heading_style": "title"
+          },
+          {
+            "type": "progress",
+            "entity_id": [
+              "sensor.yazio_kalorien_heute",
+              "sensor.yazio_kalorienziel"
+            ],
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "custom:apexcharts-card",
+            "graph_span": "7d",
+            "span": {
+              "end": "day"
+            },
+            "header": {
+              "show": true,
+              "title": "Kalorien · 7 Tage",
+              "show_states": false
+            },
+            "all_series_config": {
+              "float_precision": 1,
+              "group_by": {
+                "duration": "1d",
+                "func": "last",
+                "fill": "null",
+                "start_with_last": false
+              },
+              "show": {
+                "legend_value": false
+              }
+            },
+            "apex_config": {
+              "chart": {
+                "height": 235,
+                "toolbar": {
+                  "show": false
+                }
+              },
+              "plotOptions": {
+                "bar": {
+                  "columnWidth": "65%",
+                  "borderRadius": 3
+                }
+              },
+              "xaxis": {
+                "labels": {
+                  "format": "dd.MM.",
+                  "datetimeUTC": false
+                }
+              },
+              "stroke": {
+                "curve": "straight"
+              },
+              "legend": {
+                "position": "bottom"
+              },
+              "markers": {
+                "size": 3
+              }
+            },
+            "yaxis": [
+              {
+                "min": 0,
+                "decimals": 0
+              }
+            ],
+            "series": [
+              {
+                "entity": "sensor.yazio_kalorien_heute",
+                "name": "Aufgenommen",
+                "color": "#fb8c00",
+                "type": "column"
+              },
+              {
+                "entity": "sensor.yazio_kalorienziel",
+                "name": "Ziel",
+                "color": "#78909c",
+                "type": "line",
+                "stroke_width": 2
+              }
+            ],
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "custom:apexcharts-card",
+            "graph_span": "30d",
+            "span": {
+              "end": "day"
+            },
+            "header": {
+              "show": true,
+              "title": "Kalorien · 30 Tage",
+              "show_states": false
+            },
+            "all_series_config": {
+              "float_precision": 1,
+              "group_by": {
+                "duration": "1d",
+                "func": "last",
+                "fill": "null",
+                "start_with_last": false
+              },
+              "show": {
+                "legend_value": false
+              }
+            },
+            "apex_config": {
+              "chart": {
+                "height": 235,
+                "toolbar": {
+                  "show": false
+                }
+              },
+              "plotOptions": {
+                "bar": {
+                  "columnWidth": "65%",
+                  "borderRadius": 3
+                }
+              },
+              "xaxis": {
+                "labels": {
+                  "format": "dd.MM.",
+                  "datetimeUTC": false
+                }
+              },
+              "stroke": {
+                "curve": "straight"
+              },
+              "legend": {
+                "position": "bottom"
+              },
+              "markers": {
+                "size": 3
+              }
+            },
+            "yaxis": [
+              {
+                "min": 0,
+                "decimals": 0
+              }
+            ],
+            "series": [
+              {
+                "entity": "sensor.yazio_kalorien_heute",
+                "name": "Aufgenommen",
+                "color": "#fb8c00",
+                "type": "column"
+              },
+              {
+                "entity": "sensor.yazio_kalorienziel",
+                "name": "Ziel",
+                "color": "#78909c",
+                "type": "line",
+                "stroke_width": 2
+              }
+            ],
+            "grid_options": {
+              "columns": "full"
+            }
+          }
+        ]
+      },
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "heading",
+            "heading": "Makronährstoffe",
+            "icon": "mdi:chart-donut",
+            "heading_style": "title"
+          },
+          {
+            "type": "progress",
+            "entity_id": [
+              "sensor.yazio_eiweiss_heute",
+              "sensor.yazio_eiweissziel",
+              "sensor.yazio_kohlenhydrate_heute",
+              "sensor.yazio_kohlenhydratziel",
+              "sensor.yazio_fett_heute",
+              "sensor.yazio_fettziel"
+            ],
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "custom:apexcharts-card",
+            "graph_span": "7d",
+            "span": {
+              "end": "day"
+            },
+            "header": {
+              "show": true,
+              "title": "Makronährstoffe · 7 Tage",
+              "show_states": false
+            },
+            "all_series_config": {
+              "float_precision": 1,
+              "group_by": {
+                "duration": "1d",
+                "func": "last",
+                "fill": "null",
+                "start_with_last": false
+              },
+              "show": {
+                "legend_value": false
+              }
+            },
+            "apex_config": {
+              "chart": {
+                "height": 235,
+                "toolbar": {
+                  "show": false
+                }
+              },
+              "plotOptions": {
+                "bar": {
+                  "columnWidth": "65%",
+                  "borderRadius": 3
+                }
+              },
+              "xaxis": {
+                "labels": {
+                  "format": "dd.MM.",
+                  "datetimeUTC": false
+                }
+              },
+              "stroke": {
+                "curve": "straight"
+              },
+              "legend": {
+                "position": "bottom"
+              },
+              "markers": {
+                "size": 3
+              }
+            },
+            "yaxis": [
+              {
+                "min": 0,
+                "decimals": 0
+              }
+            ],
+            "series": [
+              {
+                "entity": "sensor.yazio_eiweiss_heute",
+                "name": "Eiweiß",
+                "color": "#26a69a",
+                "type": "line",
+                "stroke_width": 2
+              },
+              {
+                "entity": "sensor.yazio_kohlenhydrate_heute",
+                "name": "Kohlenhydrate",
+                "color": "#42a5f5",
+                "type": "line",
+                "stroke_width": 2
+              },
+              {
+                "entity": "sensor.yazio_fett_heute",
+                "name": "Fett",
+                "color": "#e5a13c",
+                "type": "line",
+                "stroke_width": 2
+              }
+            ],
+            "grid_options": {
+              "columns": "full"
+            }
+          }
+        ]
+      },
+      {
+        "type": "grid",
+        "cards": [
+          {
+            "type": "heading",
+            "heading": "Trinken & Gewicht",
+            "icon": "mdi:water",
+            "heading_style": "title"
+          },
+          {
+            "type": "progress",
+            "entity_id": [
+              "sensor.yazio_wasser_heute",
+              "sensor.yazio_wasserziel"
+            ],
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "custom:apexcharts-card",
+            "graph_span": "7d",
+            "span": {
+              "end": "day"
+            },
+            "header": {
+              "show": true,
+              "title": "Wasser · 7 Tage",
+              "show_states": false
+            },
+            "all_series_config": {
+              "float_precision": 1,
+              "group_by": {
+                "duration": "1d",
+                "func": "last",
+                "fill": "null",
+                "start_with_last": false
+              },
+              "show": {
+                "legend_value": false
+              }
+            },
+            "apex_config": {
+              "chart": {
+                "height": 235,
+                "toolbar": {
+                  "show": false
+                }
+              },
+              "plotOptions": {
+                "bar": {
+                  "columnWidth": "65%",
+                  "borderRadius": 3
+                }
+              },
+              "xaxis": {
+                "labels": {
+                  "format": "dd.MM.",
+                  "datetimeUTC": false
+                }
+              },
+              "stroke": {
+                "curve": "straight"
+              },
+              "legend": {
+                "position": "bottom"
+              },
+              "markers": {
+                "size": 3
+              }
+            },
+            "yaxis": [
+              {
+                "min": 0,
+                "decimals": 0
+              }
+            ],
+            "series": [
+              {
+                "entity": "sensor.yazio_wasser_heute",
+                "name": "Getrunken",
+                "color": "#29b6f6",
+                "type": "column"
+              }
+            ],
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "heading",
+            "heading": "Körpergewicht",
+            "icon": "mdi:scale-bathroom",
+            "heading_style": "title"
+          },
+          {
+            "type": "tile",
+            "entity": "input_number.tanita_gewicht",
+            "name": "Aktuelles Gewicht",
+            "icon": "mdi:scale-bathroom",
+            "color": "teal",
+            "vertical": false,
+            "tap_action": {
+              "action": "more-info"
+            },
+            "grid_options": {
+              "columns": 12,
+              "rows": 1
+            }
+          },
+          {
+            "type": "sensor",
+            "entity": "input_number.tanita_gewicht",
+            "name": "Gewicht · 30 Tage",
+            "icon": "mdi:scale-bathroom",
+            "graph": "line",
+            "detail": 2,
+            "hours_to_show": 720,
+            "grid_options": {
+              "columns": "full"
+            }
+          },
+          {
+            "type": "heading",
+            "heading": "Yazio",
+            "icon": "mdi:food-apple",
+            "heading_style": "title"
+          }
+        ]
+      }
+    ],
+    "cards": []
+  }
+]

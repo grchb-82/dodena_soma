@@ -1,0 +1,9 @@
+{% set days=state_attr('sensor.fitness_recovery_tagesarchiv','rows') or [] %}
+ **Tagesarchiv:** {{ days|count }} Tage. {% if days %}Letztes Datum: {{ days[-1][0] }}.{% endif %}
+
+{% set rs=state_attr('sensor.fitness_recovery_tageszusammenhaenge','correlations') or [] %}
+{% set ns=namespace(lines=['| Vortag | Folgenacht | n | r |','| :--- | :--- | ---: | ---: |']) %}
+{% for c in rs if c.r is not none %}{% set ns.lines=ns.lines+['| '~c.x~' | '~c.y~' | '~c.n~' | '~c.r~' |'] %}{% endfor %}
+{% if ns.lines|count>2 %}{{ ns.lines|join('\n') }}{% else %}Noch keine auswertbaren Paare. Mindestens 14 vollständige Datumspaare erforderlich.{% endif %}
+
+r: Pearson-Korrelation, keine Kausalität. Garmin-Vortag ab 10 Uhr stündlich, heutiger Schnappschuss 23:45 Uhr.

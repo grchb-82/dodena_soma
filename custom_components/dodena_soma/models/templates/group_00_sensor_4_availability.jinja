@@ -1,0 +1,2 @@
+{% set cutoff = (now().date() - timedelta(days=6)).isoformat() %} {% set nights = state_attr('sensor.fitness_schlafarchiv', 'rows') or [] %} {{ states('input_number.fitness_schlafziel') | float(0) > 0
+   and nights | selectattr('0', 'ge', cutoff) | list | count > 0 }}

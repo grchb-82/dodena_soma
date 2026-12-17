@@ -1,0 +1,3 @@
+{% set t = as_datetime(wake_raw, none) %}
+ {% if wake_raw is string and wake_raw | length > 10 and t is not none and t.tzinfo is not none and as_local(t).date() == now().date() and as_timestamp(t) <= as_timestamp(now()) %}
+ {{ as_local(t).hour * 60 + as_local(t).minute }}{% else %}{{ none }}{% endif %}

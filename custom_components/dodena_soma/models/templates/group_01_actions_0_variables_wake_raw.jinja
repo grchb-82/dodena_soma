@@ -1,0 +1,7 @@
+{% if trigger.id == 'manual' and is_state('input_boolean.fitness_recovery_manuelle_zeiten','on') %}
+ {% set t=as_datetime(states('input_datetime.fitness_recovery_manuell_aufwachen'),none) %}
+ {{ t.replace(tzinfo=now().tzinfo).isoformat() if t is not none else '' }}
+ {% else %}
+ {% set e = states('input_text.fitness_recovery_aufwach_entitaet') | trim %}
+{{ states(e) if e.startswith('sensor.') and has_value(e) else '' }}
+{% endif %}

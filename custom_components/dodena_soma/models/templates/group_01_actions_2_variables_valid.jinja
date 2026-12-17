@@ -1,0 +1,3 @@
+{{ (trigger.id == 'manual' or (trigger.id == 'automatic' and is_state('input_boolean.fitness_recovery_auto','on') and wake_date == night_date and (wake_min is none or (now().hour*60 + now().minute - wake_min) >= 30)))
+ and total is not none and deep is not none and light is not none and rem is not none
+ and deep + light + rem <= total + 2 and (total - deep - light - rem - ([unmeasurable or 0,0]|max)) | abs <= 2 }}

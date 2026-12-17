@@ -1,0 +1,34 @@
+{
+  "triggers": [
+    {
+      "trigger": "homeassistant",
+      "event": "start"
+    },
+    {
+      "trigger": "state",
+      "entity_id": [
+        "sensor.fitness_schlafarchiv",
+        "input_number.fitness_recovery_kalibrierung_vergleichsziel",
+        "input_boolean.fitness_recovery_v4_initialisiert"
+      ]
+    },
+    {
+      "trigger": "time",
+      "at": "00:05:00"
+    }
+  ],
+  "sensor": [
+    {
+      "name": "Fitness Garmin Kalibrierung",
+      "unique_id": "fitness_garmin_calibration_model_v4",
+      "default_entity_id": "sensor.fitness_garmin_kalibrierung",
+      "icon": "mdi:brain",
+      "state": "{{ now().isoformat() }}",
+      "attributes": {
+        "model": {
+          "$template": "group_07_sensor_0_attributes_model.jinja"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "sensor": [
+    {
+      "name": "Fitness Profil Alter",
+      "unique_id": "fitness_profil_alter",
+      "default_entity_id": "sensor.fitness_profil_alter",
+      "icon": "mdi:cake-variant",
+      "unit_of_measurement": "J.",
+      "state": "{% set d=as_datetime(states('input_datetime.fitness_profil_geburtstag'),none) %}{% set today=now().date() %}{% if d is not none and d.date()<today %}{% set age=today.year-d.year-((today.month,today.day)<(d.month,d.day)) %}{{ age if 0<=age<=120 else none }}{% else %}{{ none }}{% endif %}",
+      "attributes": {
+        "quelle": "{{ 'Geburtsdatum' if is_number(states('sensor.fitness_profil_alter')) else 'Geburtsdatum fehlt oder ungültig' }}"
+      }
+    },
+    {
+      "name": "Fitness RD545 Fett Altersgruppe",
+      "unique_id": "fitness_rd545_fett_altersgruppe",
+      "default_entity_id": "sensor.fitness_rd545_fett_altersgruppe",
+      "state": "{% set a = states('sensor.fitness_profil_alter') | int(-1) %} {{ '20–39' if 20 <= a <= 39 else '40–59' if 40 <= a <= 59 else '60–79' if 60 <= a <= 79 else 'Keine Referenz' }}",
+      "availability": "{{ is_state('input_select.fitness_profil_referenz','Männlich (RD-545 / Lee)') }}"
+    },
+    {
+      "name": "Fitness RD545 Muskelqualitaet Referenz",
+      "unique_id": "fitness_rd545_muskelqualitaet_referenz",
+      "default_entity_id": "sensor.fitness_rd545_muskelqualitaet_referenz",
+      "state": {
+        "$template": "group_10_sensor_2_state.jinja"
+      },
+      "availability": "{{ is_state('input_select.fitness_profil_referenz','Männlich (RD-545 / Lee)') }}"
+    },
+    {
+      "name": "Fitness RD545 Koerperbauwert",
+      "unique_id": "fitness_rd545_koerperbauwert",
+      "default_entity_id": "sensor.fitness_rd545_koerperbauwert",
+      "icon": "mdi:human",
+      "availability": "{{ states('input_select.fitness_profil_tanita_koerpertyp').split(' ')[0] | int(0) in range(1,10) }}",
+      "state": "{{ states('input_select.fitness_profil_tanita_koerpertyp').split(' ')[0] | int(0) }}",
+      "attributes": {
+        "muskelmasse": "{% set n = states('input_select.fitness_profil_tanita_koerpertyp').split(' ')[0] | int(0) %} {{ 'niedrig' if n in [1,4,7] else 'durchschnittlich' if n in [2,5,8] else 'hoch' if n in [3,6,9] else 'unbekannt' }}",
+        "koerperfett": "{% set n = states('input_select.fitness_profil_tanita_koerpertyp').split(' ')[0] | int(0) %} {{ 'hoch' if n in [1,2,3] else 'durchschnittlich' if n in [4,5,6] else 'niedrig' if n in [7,8,9] else 'unbekannt' }}",
+        "quelle": "Manuelle Tanita-Eingabe"
+      }
+    }
+  ]
+}

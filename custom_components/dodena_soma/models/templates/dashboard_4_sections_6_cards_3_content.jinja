@@ -1,0 +1,12 @@
+{% set r=state_attr('sensor.fitness_recovery_auswertung','report') or {} %}
+**Schlafdauer und Wohlbefinden – explorative Auswertung**
+
+| Dauerbereich | Nächte | Median (1–10) |
+| :--- | ---: | ---: |
+{% for b in r.get('bins',[]) %}
+| {{ b.minutes//60 }}:{{ '%02d'|format(b.minutes%60) }}–{{ (b.minutes+30)//60 }}:{{ '%02d'|format((b.minutes+30)%60) }} h | {{ b.n }} | {{ b.median }} |
+{% endfor %}
+{% set best=r.get('best_bin') %}
+{% if best %}Höchster beobachteter Median: Bereich ab {{ best.minutes }} Minuten.{% else %}Noch zu wenig vergleichbare Nächte mit beiden Rückmeldungen.{% endif %}
+
+Mind. 5 Nächte je Gruppe, 2 Gruppen; keine Kausalaussage.

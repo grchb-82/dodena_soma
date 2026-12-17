@@ -1,0 +1,9 @@
+{% set refs=state_attr('sensor.fitness_bb_tagesreferenzen','referenzen') or {} %}
+**Body Battery · Lernreferenz (Median)**
+
+{% set ns=namespace(lines=['| Messwert | Kurz | Lang | n kurz/lang |','| :--- | ---: | ---: | ---: |']) %}
+{% for k,label in [('geladen','Ladung'),('verbraucht','Entladung'),('minimum','Minimum'),('maximum','Maximum')] %}
+  {% set r=refs.get(k,{}) %}{% set a=r.get('kurz',{}) %}{% set b=r.get('lang',{}) %}
+  {% set ns.lines=ns.lines+['| '~label~' | '~(a.get('median') if a.get('median') is not none else '–')~' | '~(b.get('median') if b.get('median') is not none else '–')~' | '~a.get('n',0)~'/'~b.get('n',0)~' |'] %}
+{% endfor %}
+{{ ns.lines | join('\n') }}

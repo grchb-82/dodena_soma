@@ -1,0 +1,49 @@
+{% set total %}{% set x = states('sensor.total_sleep_duration') | float(none) %} {{ x | round(2) if x is not none and 1 <= x <= 1440 else none }}{% endset %}
+{% set total = total | trim | float(none) %}
+{% set deep %}{% set x = states('sensor.garmin_connect_deep_sleep') | float(none) %} {{ x | round(2) if x is not none and 0 <= x <= 1440 else none }}{% endset %}
+{% set deep = deep | trim | float(none) %}
+{% set light %}{% set x = states('sensor.garmin_connect_light_sleep') | float(none) %} {{ x | round(2) if x is not none and 0 <= x <= 1440 else none }}{% endset %}
+{% set light = light | trim | float(none) %}
+{% set rem %}{% set x = states('sensor.garmin_connect_rem_sleep') | float(none) %} {{ x | round(2) if x is not none and 0 <= x <= 1440 else none }}{% endset %}
+{% set rem = rem | trim | float(none) %}
+{% set awake %}{% set x = states('sensor.garmin_connect_awake_time') | float(none) %} {{ x | round(2) if x is not none and 0 <= x <= 1440 else none }}{% endset %}
+{% set awake = awake | trim | float(none) %}
+{% set unmeasurable %}{% set x = states('sensor.garmin_connect_unmeasurable_sleep') | float(none) %} {{ x | round(2) if x is not none and 0 <= x <= 1440 else none }}{% endset %}
+{% set unmeasurable = unmeasurable | trim | float(none) %}
+{% set stress %}{% set x = states('sensor.garmin_connect_durchschnittlicher_stress_im_schlaf') | float(none) %} {{ x | round(2) if x is not none and 0 <= x <= 100 else none }}{% endset %}
+{% set stress = stress | trim | float(none) %}
+{% set awakenings %}{% set x = states('sensor.garmin_connect_aufwachphasen_im_schlaf') | float(none) %} {{ x | round(2) if x is not none and 0 <= x <= 1000 else none }}{% endset %}
+{% set awakenings = awakenings | trim | float(none) %}
+{% set restless %}{% set x = states('sensor.garmin_connect_unruhige_momente_im_schlaf') | float(none) %} {{ x | round(2) if x is not none and 0 <= x <= 10000 else none }}{% endset %}
+{% set restless = restless | trim | float(none) %}
+{% set hrv %}{% set e = states('input_text.fitness_recovery_hrv_entitaet') | trim %}
+ {% if not e.startswith('sensor.') or e == 'sensor.garmin_connect_hrv_last_night_avg' %}{% set e = 'sensor.garmin_connect_hrv_last_night_average' %}{% endif %}
+ {% set x = states(e) | float(none) if e.startswith('sensor.') else none %}
+ {{ x | round(2) if x is not none and 1 <= x <= 300 else none }}{% endset %}
+{% set hrv = hrv | trim | float(none) %}
+{% set rhr %}{% set x = states('sensor.resting_heart_rate') | float(none) %} {{ x | round(2) if x is not none and 20 <= x <= 250 else none }}{% endset %}
+{% set rhr = rhr | trim | float(none) %}
+{% set sleep_hr %}{% set x = states('sensor.garmin_connect_durchschnittliche_herzfrequenz_im_schlaf') | float(none) %} {{ x | round(2) if x is not none and 20 <= x <= 250 else none }}{% endset %}
+{% set sleep_hr = sleep_hr | trim | float(none) %}
+{% set resp %}{% set x = states('sensor.garmin_connect_durchschnittliche_atemfrequenz_im_schlaf') | float(none) %} {{ x | round(2) if x is not none and 3 <= x <= 60 else none }}{% endset %}
+{% set resp = resp | trim | float(none) %}
+{% set gain %}{% set x = states('sensor.garmin_connect_body_battery_veranderung_im_schlaf') | float(none) %} {{ x | round(2) if x is not none and -100 <= x <= 100 else none }}{% endset %}
+{% set gain = gain | trim | float(none) %}
+{% set bb_start %}{% set e = states('input_text.fitness_recovery_bb_start_entitaet') | trim %}
+ {% if not e.startswith('sensor.') %}{% set e = '' %}{% endif %}
+ {% set x = states(e) | float(none) if e.startswith('sensor.') else none %}
+ {{ x | round(2) if x is not none and 0 <= x <= 100 else none }}{% endset %}
+{% set bb_start = bb_start | trim | float(none) %}
+{% set bb_end %}{% set e = states('input_text.fitness_recovery_bb_ende_entitaet') | trim %}
+ {% if not e.startswith('sensor.') %}{% set e = '' %}{% endif %}
+ {% set x = states(e) | float(none) if e.startswith('sensor.') else none %}
+ {{ x | round(2) if x is not none and 0 <= x <= 100 else none }}{% endset %}
+{% set bb_end = bb_end | trim | float(none) %}
+{% set garmin_score %}{% set x = states('sensor.sleep_score') | float(none) %} {{ x | round(2) if x is not none and 0 <= x <= 100 else none }}{% endset %}
+{% set garmin_score = garmin_score | trim | float(none) %}
+{% set readiness %}{% set x = states('sensor.garmin_connect_training_readiness') | float(none) %} {{ x | round(2) if x is not none and 0 <= x <= 100 else none }}{% endset %}
+{% set readiness = readiness | trim | float(none) %}
+{% set sleep_need %}{% set x=states('sensor.garmin_connect_sleep_need')|float(none) %}{{ x if x is not none and 60 <= x <= 1440 else none }}{% endset %}{% set sleep_need = sleep_need|trim|float(none) %}
+{% if total is not none and deep is not none and light is not none and rem is not none and deep+light+rem <= total+2 and (total-deep-light-rem-(unmeasurable or 0))|abs <= 2 %}
+{{ [now().date().isoformat(),total,deep,light,rem,awake,unmeasurable,stress,awakenings,restless,hrv,rhr,sleep_hr,resp,gain,bb_start,bb_end,none,none,garmin_score,none,none,readiness,sleep_need] }}
+{% else %}{{ none }}{% endif %}

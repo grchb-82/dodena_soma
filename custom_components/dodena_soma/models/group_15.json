@@ -1,0 +1,28 @@
+{
+  "sensor": [
+    {
+      "name": "Fitness RD545 BMI",
+      "unique_id": "fitness_rd545_bmi",
+      "default_entity_id": "sensor.fitness_rd545_bmi",
+      "icon": "mdi:scale-bathroom",
+      "state_class": "measurement",
+      "unit_of_measurement": "kg/m²",
+      "availability": "{% set w = states('input_number.tanita_gewicht') | float(none) %} {% set h = states('input_number.fitness_profil_koerpergroesse') | float(none) %} {{ w is not none and 0 < w <= 200 and h is not none and 100 <= h <= 220 }}",
+      "state": "{% set w = states('input_number.tanita_gewicht') | float(none) %} {% set h = states('input_number.fitness_profil_koerpergroesse') | float(none) %} {{ (w / ((h/100) ** 2)) | round(2) if w is not none and 0 < w <= 200 and h is not none and 100 <= h <= 220 else none }}"
+    },
+    {
+      "name": "Fitness RD545 Knochenreferenz",
+      "unique_id": "fitness_rd545_knochenreferenz",
+      "default_entity_id": "sensor.fitness_rd545_knochenreferenz",
+      "icon": "mdi:bone",
+      "unit_of_measurement": "kg",
+      "availability": "{% set w = states('input_number.tanita_gewicht') | float(none) %} {{ is_state('input_select.fitness_profil_referenz','Männlich (RD-545 / Lee)') and w is not none and 0 < w <= 200 }}",
+      "state": "{% set w = states('input_number.tanita_gewicht') | float(none) %} {{ (2.66 if w < 65 else 3.29 if w <= 95 else 3.69) if w is not none and 0 < w <= 200 else none }}",
+      "attributes": {
+        "referenzgruppe": "Männer, 20–40 Jahre",
+        "referenztyp": "Hersteller-Mittelwert, kein Grenzwert",
+        "quelle": "RD-545 Bedienungsanleitung, Seite 27"
+      }
+    }
+  ]
+}
