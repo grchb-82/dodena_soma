@@ -7,7 +7,41 @@
       "state": "{{ (state_attr('sensor.fitness_recovery_tagesarchiv','rows') or [])|count }}",
       "attributes": {
         "correlations": {
-          "$template": "group_06_sensor_0_attributes_correlations.jinja"
+          "$lines": [
+            "{% set daily=state_attr('sensor.fitness_recovery_tagesarchiv','rows') or [] %}",
+            "{% set nights=state_attr('sensor.fitness_schlafarchiv','rows') or [] %}",
+            "{% set minimum=[14,states('input_number.fitness_recovery_min_naechte')|int(14)]|max %}",
+            "{% set window=states('input_number.fitness_recovery_langzeit_tage')|int(90) %}",
+            "{% set cutoff=(now().date()-timedelta(days=window-1)).isoformat() %}",
+            "{% set daymap=namespace(data={}) %}",
+            "{% for day in daily %}{% set daymap.data=dict(daymap.data,**{day[0]:day}) %}{% endfor %}",
+            "{% set out=namespace(rows=[]) %}",
+            "{% for xname,xi in [('Schritte',1),('Aktive Minuten',2),('Intensitätsminuten',3),('Tagesstress',4),('BB-Entladung (Tagesquelle)',5),('Trainingslast',6),('BB-Ladung (Garmin)',7),('BB-Entladung (Garmin)',8),('BB-Minimum (Garmin)',9),('BB-Maximum (Garmin)',10)] %}",
+            " {% for yname,yi in [('Schlafdauer',1),('Schlafstress',7),('Morgen-Wohlbefinden',20),('HFV',10),('BB-Nachtgewinn',14)] %}",
+            "  {% set pairs=namespace(x=[],y=[]) %}",
+            "  {% for n in nights if n[0]>=cutoff and n[yi] is not none %}",
+            "   {% set prior=(as_datetime(n[0])-timedelta(days=1)).date().isoformat() %}",
+            "   {% set day=daymap.data.get(prior) %}",
+            "   {% if day is not none and day|count > xi and day[xi] is not none and (xi < 7 or (day|count > 13 and day[13] == 'garmin_vortag')) %}",
+            "    {% set pairs.x=pairs.x+[day[xi]] %}{% set pairs.y=pairs.y+[n[yi]] %}",
+            "   {% endif %}",
+            "  {% endfor %}",
+            "  {% set count=pairs.x|count %}",
+            "  {% set result=none %}",
+            "  {% if count>=minimum %}",
+            "   {% set mx=pairs.x|sum/count %}{% set my=pairs.y|sum/count %}",
+            "   {% set z=namespace(xx=0,yy=0,xy=0) %}",
+            "   {% for i in range(count) %}",
+            "    {% set a=pairs.x[i]-mx %}{% set b=pairs.y[i]-my %}",
+            "    {% set z.xx=z.xx+a*a %}{% set z.yy=z.yy+b*b %}{% set z.xy=z.xy+a*b %}",
+            "   {% endfor %}",
+            "   {% if z.xx>0 and z.yy>0 %}{% set result=(z.xy/((z.xx*z.yy)**0.5))|round(2) %}{% endif %}",
+            "  {% endif %}",
+            "  {% set out.rows=out.rows+[{'x':xname,'y':yname,'n':count,'r':result}] %}",
+            " {% endfor %}",
+            "{% endfor %}",
+            "{{ out.rows }}"
+          ]
         }
       }
     }

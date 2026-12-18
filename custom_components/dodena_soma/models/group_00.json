@@ -8,7 +8,11 @@
       "unit_of_measurement": "%",
       "state_class": "measurement",
       "availability": {
-        "$template": "group_00_sensor_0_availability.jinja"
+        "$lines": [
+          "{{ is_number(states('sensor.total_sleep_duration'))",
+          "   and states('sensor.total_sleep_duration') | float(-1) >= 0",
+          "   and states('input_number.fitness_schlafziel') | float(0) > 0 }}"
+        ]
       },
       "state": "{% set goal = states('input_number.fitness_schlafziel') | float(0) * 60 %} {{ (states('sensor.total_sleep_duration') | float(0) / goal * 100) | round(1) if goal > 0 else none }}"
     },
@@ -29,10 +33,17 @@
       "unit_of_measurement": "min",
       "state_class": "measurement",
       "availability": {
-        "$template": "group_00_sensor_2_availability.jinja"
+        "$lines": [
+          "{{ is_number(states('sensor.total_sleep_duration'))",
+          "   and states('sensor.total_sleep_duration') | float(-1) >= 0",
+          "   and states('input_number.fitness_schlafziel') | float(0) > 0 }}"
+        ]
       },
       "state": {
-        "$template": "group_00_sensor_2_state.jinja"
+        "$lines": [
+          "{{ (states('sensor.total_sleep_duration') | float(0)",
+          "     - states('input_number.fitness_schlafziel') | float(0) * 60) | round(0) | int }}"
+        ]
       }
     },
     {
@@ -52,10 +63,19 @@
       "icon": "mdi:chart-timeline-variant",
       "state_class": "measurement",
       "availability": {
-        "$template": "group_00_sensor_4_availability.jinja"
+        "$lines": [
+          "{% set cutoff = (now().date() - timedelta(days=6)).isoformat() %} {% set nights = state_attr('sensor.fitness_schlafarchiv', 'rows') or [] %} {{ states('input_number.fitness_schlafziel') | float(0) > 0",
+          "   and nights | selectattr('0', 'ge', cutoff) | list | count > 0 }}"
+        ]
       },
       "state": {
-        "$template": "group_00_sensor_4_state.jinja"
+        "$lines": [
+          "{% set goal = states('input_number.fitness_schlafziel') | float(0) * 60 %} {% set cutoff = (now().date() - timedelta(days=6)).isoformat() %} {% set nights = (state_attr('sensor.fitness_schlafarchiv', 'rows') or []) | selectattr('0', 'ge', cutoff) | list %} {% set ns = namespace(scores=[]) %} {% if goal > 0 %}",
+          "  {% for n in nights %}",
+          "    {% set ns.scores = ns.scores + [[n[1] / goal * 100, 100] | min] %}",
+          "  {% endfor %}",
+          "{% endif %} {{ (ns.scores | sum / ns.scores | count) | round(1) if ns.scores | count > 0 else none }}"
+        ]
       }
     },
     {
@@ -66,7 +86,10 @@
       "unit_of_measurement": "%",
       "state_class": "measurement",
       "availability": {
-        "$template": "group_00_sensor_5_availability.jinja"
+        "$lines": [
+          "{% set cutoff = (now().date() - timedelta(days=29)).isoformat() %} {% set nights = state_attr('sensor.fitness_schlafarchiv', 'rows') or [] %} {{ states('input_number.fitness_schlafziel') | float(0) > 0",
+          "   and nights | selectattr('0', 'ge', cutoff) | list | count > 0 }}"
+        ]
       },
       "state": "{% set goal = states('input_number.fitness_schlafziel') | float(0) * 60 %} {% set cutoff = (now().date() - timedelta(days=29)).isoformat() %} {% set nights = (state_attr('sensor.fitness_schlafarchiv', 'rows') or []) | selectattr('0', 'ge', cutoff) | list %} {{ (100 * (nights | selectattr('1', 'ge', goal) | list | count) / (nights | count)) | round(1) if goal > 0 and nights | count > 0 else none }}",
       "attributes": {

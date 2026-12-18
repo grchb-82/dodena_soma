@@ -3,11 +3,18 @@ import voluptuous as vol
 from homeassistant import config_entries
 from .const import DOMAIN,DATABASE,TITLE
 from .database import probe,DatabaseSafetyError
+from .model_io import preload, ModelResourceError
 
 class SomaConfigFlow(config_entries.ConfigFlow,domain=DOMAIN):
     VERSION=1
     async def check(self,data):
-        try:await self.hass.async_add_executor_job(probe,data)
+        try:
+            await self.hass.async_add_executor_job(preload)
+            await self.hass.async_add_executor_job(probe,data)
+        except ModelResourceError as exc:
+            import logging
+            logging.getLogger(__name__).error("%s", exc)
+            return {"base":"invalid_resources"}
         except ImportError:return {'base':'missing_driver'}
         except DatabaseSafetyError:return {'base':'unsafe_database'}
         except Exception:return {'base':'cannot_connect'}

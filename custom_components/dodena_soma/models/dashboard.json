@@ -945,7 +945,20 @@
           {
             "type": "markdown",
             "content": {
-              "$template": "dashboard_1_sections_0_cards_10_content.jinja"
+              "$lines": [
+                "**RD-545 · {{ states('input_select.fitness_profil_referenz') }} · {{ states('sensor.fitness_profil_alter') }} J.**",
+                "",
+                "| Messgröße | Referenz / Skala |",
+                "| :--- | :--- |",
+                "| BMI | 18,5 bis unter 25 |",
+                "| Muskelqualität | {{ states('sensor.fitness_rd545_muskelqualitaet_referenz') }} |",
+                "| Muskelwert (App) | −4 bis −2 niedrig · −1 bis +1 mittel · +2 bis +4 hoch |",
+                "| Stoffwechselalter | 12–90 J. · Vergleich: {{ states('sensor.fitness_profil_alter') }} J. |",
+                "| Gewicht | max. 200 kg · 0,05 kg bis 100 kg, darüber 0,1 kg |",
+                "| Körperfett | gerundete Herstellerbereiche, altersabhängig |",
+                "",
+                "[RD-545-Handbuch, S. 22–29](https://pimage.sport-thieme.ch/pdf/Anleitung_Tanita_Koerperanalysewaage_RD-545_2919906_DE.pdf) · [Körperfett-Richtwerte](https://support.tanita.eu/support/solutions/articles/60000690205-how-much-body-fat-is-healthy-)"
+              ]
             },
             "grid_options": {
               "columns": "full"
@@ -1114,7 +1127,11 @@
           {
             "type": "markdown",
             "content": {
-              "$template": "dashboard_1_sections_1_cards_12_content.jinja"
+              "$lines": [
+                "**Modellschätzung** · [Lee et al. (2000)](https://pubmed.ncbi.nlm.nih.gov/10966902/) · {{ states('input_number.fitness_profil_koerpergroesse') }} cm · {{ states('sensor.fitness_profil_alter') }} J. · {{ states('input_select.fitness_profil_referenz') }} · Modellkoeffizient 0 · Standardschätzfehler 2,8 kg · BMI <30.",
+                "",
+                "Körperbauwert ohne Einfluss auf Schätzformel; Muskelaufbau bei konstantem Gewicht nicht messbar."
+              ]
             },
             "grid_options": {
               "columns": "full"
@@ -1298,7 +1315,12 @@
           {
             "type": "markdown",
             "content": {
-              "$template": "dashboard_1_sections_4_cards_2_content.jinja"
+              "$lines": [
+                "{% if state_attr('sensor.fitness_profil_alter','quelle') != 'Geburtsdatum' %}",
+                "**{{ state_attr('sensor.fitness_profil_alter','quelle') or 'Profil noch nicht verfügbar' }}** · Geburtsdatum eintragen.",
+                "{% endif %}",
+                "**Körperbauwert:** Muskelmasse {{ state_attr('sensor.fitness_rd545_koerperbauwert','muskelmasse') or '–' }} · Fettanteil {{ state_attr('sensor.fitness_rd545_koerperbauwert','koerperfett') or '–' }}."
+              ]
             },
             "grid_options": {
               "columns": "full"
@@ -1930,7 +1952,84 @@
           {
             "type": "markdown",
             "content": {
-              "$template": "dashboard_3_sections_0_cards_6_content.jinja"
+              "$lines": [
+                "{% set sport = 'all' %}",
+                "{% set ids = integration_entities('garmin_connect') %}",
+                "{% set ns = namespace(recent=[], latest=none, latest_ts=0, source=false) %}",
+                "{% for e in ids if e.startswith('sensor.') %}",
+                "  {% if has_value(e) %}",
+                "    {% set data = state_attr(e, 'last_activities') %}",
+                "    {% if data is iterable and data is not string and data is not mapping %}",
+                "      {% set ns.source = true %}",
+                "      {% if data | length > ns.recent | length %}{% set ns.recent = data | select('mapping') | list %}{% endif %}",
+                "    {% endif %}",
+                "    {% if state_attr(e, 'activityType') is not none and state_attr(e, 'activityId') is not none %}",
+                "      {% set ns.source = true %}",
+                "      {% set item = states[e].attributes %}",
+                "      {% set ts = as_timestamp(item.get('startTime') or item.get('startTimeGMT') or item.get('startTimeLocal'), 0) %}",
+                "      {% if ns.latest is none or ts > ns.latest_ts %}{% set ns.latest = item %}{% set ns.latest_ts = ts %}{% endif %}",
+                "    {% endif %}",
+                "  {% endif %}",
+                "{% endfor %}",
+                "{% set activities = ([ns.latest] if ns.latest is not none else []) + ns.recent %}",
+                "{% set selection = namespace(item=none, ts=-1) %}",
+                "{% for a in activities %}",
+                "  {% set raw = a.get('activityType', '') %}",
+                "  {% set t = (raw.get('typeKey', '') if raw is mapping else raw) | string | lower %}",
+                "  {% set kind = 'walk' if 'walking' in t or t == 'walk' else 'run' if 'running' in t or t == 'run' else 'yoga' if 'yoga' in t else 'strength' if 'strength' in t or t == 'weight_training' else 'other' %}",
+                "  {% set ts = as_timestamp(a.get('startTime') or a.get('startTimeGMT') or a.get('startTimeLocal'), 0) %}",
+                "  {% if (sport == 'all' or kind == sport) and (selection.item is none or ts > selection.ts) %}",
+                "    {% set selection.item = a %}{% set selection.ts = ts %}",
+                "  {% endif %}",
+                "{% endfor %}",
+                "{% if selection.item is not none %}",
+                "  {% set a = selection.item %}",
+                "  {% set raw = a.get('activityType', '') %}",
+                "  {% set t = (raw.get('typeKey', '') if raw is mapping else raw) | string | lower %}",
+                "  {% set kind = 'walk' if 'walking' in t or t == 'walk' else 'run' if 'running' in t or t == 'run' else 'yoga' if 'yoga' in t else 'strength' if 'strength' in t or t == 'weight_training' else 'other' %}",
+                "  {% set label = {'walk':'Gehen', 'run':'Laufen', 'yoga':'Yoga', 'strength':'Kraftsport'}.get(kind, t | replace('_',' ') | title or 'Aktivität') %}",
+                "  {% set rows = namespace(lines=['**' ~ label ~ '**']) %}",
+                "  {% if selection.ts > 0 %}{% set rows.lines = rows.lines + [selection.ts | timestamp_custom('%d.%m.%Y · %H:%M', true)] %}{% endif %}",
+                "  {% set rows.lines = rows.lines + ['', '| Messwert | Ergebnis |', '| :--- | ---: |'] %}",
+                "  {% set duration = a.get('duration') | float(none) %}",
+                "  {% set distance = a.get('distance') | float(none) %}",
+                "  {% if duration is not none and duration >= 0 %}",
+                "    {% set sec = duration | round(0) | int %}",
+                "    {% set rows.lines = rows.lines + ['| Dauer | %d:%02d:%02d h |' | format(sec // 3600, (sec % 3600) // 60, sec % 60)] %}",
+                "  {% endif %}",
+                "  {% if kind in ['walk','run'] and distance is not none and distance > 0 %}",
+                "    {% set rows.lines = rows.lines + ['| Distanz | %.2f km |' | format(distance / 1000)] %}",
+                "    {% if duration is not none and duration > 0 %}",
+                "      {% set pace = (duration / (distance / 1000)) | round(0) | int %}",
+                "      {% set rows.lines = rows.lines + ['| Ø Tempo (Dauer/Distanz) | %d:%02d min/km |' | format(pace // 60, pace % 60)] %}",
+                "    {% endif %}",
+                "  {% endif %}",
+                "  {% for key, name, unit in [('averageHR','Ø Herzfrequenz','bpm'), ('maxHR','Max. Herzfrequenz','bpm'), ('calories','Kalorien','kcal')] %}",
+                "    {% set value = a.get(key) | float(none) %}",
+                "    {% if value is not none and value >= 0 and (key == 'calories' or value > 0) %}{% set rows.lines = rows.lines + ['| ' ~ name ~ ' | ' ~ (value | round(0) | int) ~ ' ' ~ unit ~ ' |'] %}{% endif %}",
+                "  {% endfor %}",
+                "  {% if kind in ['walk','run'] %}",
+                "    {% for key, name, unit in [('elevationGain','Höhenmeter aufwärts','m'), ('averageRunningCadenceInStepsPerMinute','Ø Schrittfrequenz','Schritte/min')] %}",
+                "      {% set value = a.get(key) | float(none) %}",
+                "      {% if value is not none and value >= 0 and (key == 'elevationGain' or value > 0) %}{% set rows.lines = rows.lines + ['| ' ~ name ~ ' | ' ~ (value | round(0) | int) ~ ' ' ~ unit ~ ' |'] %}{% endif %}",
+                "    {% endfor %}",
+                "  {% endif %}",
+                "  {% if kind == 'strength' %}",
+                "    {% for key,name in [('totalSets','Sätze'),('totalReps','Wiederholungen')] %}",
+                "      {% set value = a.get(key) | float(none) %}",
+                "      {% if value is not none and value > 0 %}{% set rows.lines = rows.lines + ['| ' ~ name ~ ' | ' ~ (value | int) ~ ' |'] %}{% endif %}",
+                "    {% endfor %}",
+                "  {% endif %}",
+                "  {% if rows.lines[-1] == '| :--- | ---: |' %}",
+                "    {% set rows.lines = rows.lines[:-3] + ['', 'Keine Detailwerte übermittelt.'] %}",
+                "  {% endif %}",
+                "  {{ rows.lines | join('\\n') }}",
+                "{% elif ns.source %}",
+                "  Keine passende Einheit in den aktuell von Garmin bereitgestellten Aktivitäten.",
+                "{% else %}",
+                "  Noch keine Aktivitätsdaten verfügbar. Prüfe in der Garmin-Connect-Integration, ob „Letzte Aktivität“ und „Letzte Aktivitäten“ aktiviert sind.",
+                "{% endif %}"
+              ]
             },
             "grid_options": {
               "columns": "full"
@@ -1949,7 +2048,84 @@
           {
             "type": "markdown",
             "content": {
-              "$template": "dashboard_3_sections_1_cards_1_content.jinja"
+              "$lines": [
+                "{% set sport = 'walk' %}",
+                "{% set ids = integration_entities('garmin_connect') %}",
+                "{% set ns = namespace(recent=[], latest=none, latest_ts=0, source=false) %}",
+                "{% for e in ids if e.startswith('sensor.') %}",
+                "  {% if has_value(e) %}",
+                "    {% set data = state_attr(e, 'last_activities') %}",
+                "    {% if data is iterable and data is not string and data is not mapping %}",
+                "      {% set ns.source = true %}",
+                "      {% if data | length > ns.recent | length %}{% set ns.recent = data | select('mapping') | list %}{% endif %}",
+                "    {% endif %}",
+                "    {% if state_attr(e, 'activityType') is not none and state_attr(e, 'activityId') is not none %}",
+                "      {% set ns.source = true %}",
+                "      {% set item = states[e].attributes %}",
+                "      {% set ts = as_timestamp(item.get('startTime') or item.get('startTimeGMT') or item.get('startTimeLocal'), 0) %}",
+                "      {% if ns.latest is none or ts > ns.latest_ts %}{% set ns.latest = item %}{% set ns.latest_ts = ts %}{% endif %}",
+                "    {% endif %}",
+                "  {% endif %}",
+                "{% endfor %}",
+                "{% set activities = ([ns.latest] if ns.latest is not none else []) + ns.recent %}",
+                "{% set selection = namespace(item=none, ts=-1) %}",
+                "{% for a in activities %}",
+                "  {% set raw = a.get('activityType', '') %}",
+                "  {% set t = (raw.get('typeKey', '') if raw is mapping else raw) | string | lower %}",
+                "  {% set kind = 'walk' if 'walking' in t or t == 'walk' else 'run' if 'running' in t or t == 'run' else 'yoga' if 'yoga' in t else 'strength' if 'strength' in t or t == 'weight_training' else 'other' %}",
+                "  {% set ts = as_timestamp(a.get('startTime') or a.get('startTimeGMT') or a.get('startTimeLocal'), 0) %}",
+                "  {% if (sport == 'all' or kind == sport) and (selection.item is none or ts > selection.ts) %}",
+                "    {% set selection.item = a %}{% set selection.ts = ts %}",
+                "  {% endif %}",
+                "{% endfor %}",
+                "{% if selection.item is not none %}",
+                "  {% set a = selection.item %}",
+                "  {% set raw = a.get('activityType', '') %}",
+                "  {% set t = (raw.get('typeKey', '') if raw is mapping else raw) | string | lower %}",
+                "  {% set kind = 'walk' if 'walking' in t or t == 'walk' else 'run' if 'running' in t or t == 'run' else 'yoga' if 'yoga' in t else 'strength' if 'strength' in t or t == 'weight_training' else 'other' %}",
+                "  {% set label = {'walk':'Gehen', 'run':'Laufen', 'yoga':'Yoga', 'strength':'Kraftsport'}.get(kind, t | replace('_',' ') | title or 'Aktivität') %}",
+                "  {% set rows = namespace(lines=['**' ~ label ~ '**']) %}",
+                "  {% if selection.ts > 0 %}{% set rows.lines = rows.lines + [selection.ts | timestamp_custom('%d.%m.%Y · %H:%M', true)] %}{% endif %}",
+                "  {% set rows.lines = rows.lines + ['', '| Messwert | Ergebnis |', '| :--- | ---: |'] %}",
+                "  {% set duration = a.get('duration') | float(none) %}",
+                "  {% set distance = a.get('distance') | float(none) %}",
+                "  {% if duration is not none and duration >= 0 %}",
+                "    {% set sec = duration | round(0) | int %}",
+                "    {% set rows.lines = rows.lines + ['| Dauer | %d:%02d:%02d h |' | format(sec // 3600, (sec % 3600) // 60, sec % 60)] %}",
+                "  {% endif %}",
+                "  {% if kind in ['walk','run'] and distance is not none and distance > 0 %}",
+                "    {% set rows.lines = rows.lines + ['| Distanz | %.2f km |' | format(distance / 1000)] %}",
+                "    {% if duration is not none and duration > 0 %}",
+                "      {% set pace = (duration / (distance / 1000)) | round(0) | int %}",
+                "      {% set rows.lines = rows.lines + ['| Ø Tempo (Dauer/Distanz) | %d:%02d min/km |' | format(pace // 60, pace % 60)] %}",
+                "    {% endif %}",
+                "  {% endif %}",
+                "  {% for key, name, unit in [('averageHR','Ø Herzfrequenz','bpm'), ('maxHR','Max. Herzfrequenz','bpm'), ('calories','Kalorien','kcal')] %}",
+                "    {% set value = a.get(key) | float(none) %}",
+                "    {% if value is not none and value >= 0 and (key == 'calories' or value > 0) %}{% set rows.lines = rows.lines + ['| ' ~ name ~ ' | ' ~ (value | round(0) | int) ~ ' ' ~ unit ~ ' |'] %}{% endif %}",
+                "  {% endfor %}",
+                "  {% if kind in ['walk','run'] %}",
+                "    {% for key, name, unit in [('elevationGain','Höhenmeter aufwärts','m'), ('averageRunningCadenceInStepsPerMinute','Ø Schrittfrequenz','Schritte/min')] %}",
+                "      {% set value = a.get(key) | float(none) %}",
+                "      {% if value is not none and value >= 0 and (key == 'elevationGain' or value > 0) %}{% set rows.lines = rows.lines + ['| ' ~ name ~ ' | ' ~ (value | round(0) | int) ~ ' ' ~ unit ~ ' |'] %}{% endif %}",
+                "    {% endfor %}",
+                "  {% endif %}",
+                "  {% if kind == 'strength' %}",
+                "    {% for key,name in [('totalSets','Sätze'),('totalReps','Wiederholungen')] %}",
+                "      {% set value = a.get(key) | float(none) %}",
+                "      {% if value is not none and value > 0 %}{% set rows.lines = rows.lines + ['| ' ~ name ~ ' | ' ~ (value | int) ~ ' |'] %}{% endif %}",
+                "    {% endfor %}",
+                "  {% endif %}",
+                "  {% if rows.lines[-1] == '| :--- | ---: |' %}",
+                "    {% set rows.lines = rows.lines[:-3] + ['', 'Keine Detailwerte übermittelt.'] %}",
+                "  {% endif %}",
+                "  {{ rows.lines | join('\\n') }}",
+                "{% elif ns.source %}",
+                "  Keine passende Einheit in den aktuell von Garmin bereitgestellten Aktivitäten.",
+                "{% else %}",
+                "  Noch keine Aktivitätsdaten verfügbar. Prüfe in der Garmin-Connect-Integration, ob „Letzte Aktivität“ und „Letzte Aktivitäten“ aktiviert sind.",
+                "{% endif %}"
+              ]
             },
             "grid_options": {
               "columns": "full"
@@ -1968,7 +2144,84 @@
           {
             "type": "markdown",
             "content": {
-              "$template": "dashboard_3_sections_2_cards_1_content.jinja"
+              "$lines": [
+                "{% set sport = 'run' %}",
+                "{% set ids = integration_entities('garmin_connect') %}",
+                "{% set ns = namespace(recent=[], latest=none, latest_ts=0, source=false) %}",
+                "{% for e in ids if e.startswith('sensor.') %}",
+                "  {% if has_value(e) %}",
+                "    {% set data = state_attr(e, 'last_activities') %}",
+                "    {% if data is iterable and data is not string and data is not mapping %}",
+                "      {% set ns.source = true %}",
+                "      {% if data | length > ns.recent | length %}{% set ns.recent = data | select('mapping') | list %}{% endif %}",
+                "    {% endif %}",
+                "    {% if state_attr(e, 'activityType') is not none and state_attr(e, 'activityId') is not none %}",
+                "      {% set ns.source = true %}",
+                "      {% set item = states[e].attributes %}",
+                "      {% set ts = as_timestamp(item.get('startTime') or item.get('startTimeGMT') or item.get('startTimeLocal'), 0) %}",
+                "      {% if ns.latest is none or ts > ns.latest_ts %}{% set ns.latest = item %}{% set ns.latest_ts = ts %}{% endif %}",
+                "    {% endif %}",
+                "  {% endif %}",
+                "{% endfor %}",
+                "{% set activities = ([ns.latest] if ns.latest is not none else []) + ns.recent %}",
+                "{% set selection = namespace(item=none, ts=-1) %}",
+                "{% for a in activities %}",
+                "  {% set raw = a.get('activityType', '') %}",
+                "  {% set t = (raw.get('typeKey', '') if raw is mapping else raw) | string | lower %}",
+                "  {% set kind = 'walk' if 'walking' in t or t == 'walk' else 'run' if 'running' in t or t == 'run' else 'yoga' if 'yoga' in t else 'strength' if 'strength' in t or t == 'weight_training' else 'other' %}",
+                "  {% set ts = as_timestamp(a.get('startTime') or a.get('startTimeGMT') or a.get('startTimeLocal'), 0) %}",
+                "  {% if (sport == 'all' or kind == sport) and (selection.item is none or ts > selection.ts) %}",
+                "    {% set selection.item = a %}{% set selection.ts = ts %}",
+                "  {% endif %}",
+                "{% endfor %}",
+                "{% if selection.item is not none %}",
+                "  {% set a = selection.item %}",
+                "  {% set raw = a.get('activityType', '') %}",
+                "  {% set t = (raw.get('typeKey', '') if raw is mapping else raw) | string | lower %}",
+                "  {% set kind = 'walk' if 'walking' in t or t == 'walk' else 'run' if 'running' in t or t == 'run' else 'yoga' if 'yoga' in t else 'strength' if 'strength' in t or t == 'weight_training' else 'other' %}",
+                "  {% set label = {'walk':'Gehen', 'run':'Laufen', 'yoga':'Yoga', 'strength':'Kraftsport'}.get(kind, t | replace('_',' ') | title or 'Aktivität') %}",
+                "  {% set rows = namespace(lines=['**' ~ label ~ '**']) %}",
+                "  {% if selection.ts > 0 %}{% set rows.lines = rows.lines + [selection.ts | timestamp_custom('%d.%m.%Y · %H:%M', true)] %}{% endif %}",
+                "  {% set rows.lines = rows.lines + ['', '| Messwert | Ergebnis |', '| :--- | ---: |'] %}",
+                "  {% set duration = a.get('duration') | float(none) %}",
+                "  {% set distance = a.get('distance') | float(none) %}",
+                "  {% if duration is not none and duration >= 0 %}",
+                "    {% set sec = duration | round(0) | int %}",
+                "    {% set rows.lines = rows.lines + ['| Dauer | %d:%02d:%02d h |' | format(sec // 3600, (sec % 3600) // 60, sec % 60)] %}",
+                "  {% endif %}",
+                "  {% if kind in ['walk','run'] and distance is not none and distance > 0 %}",
+                "    {% set rows.lines = rows.lines + ['| Distanz | %.2f km |' | format(distance / 1000)] %}",
+                "    {% if duration is not none and duration > 0 %}",
+                "      {% set pace = (duration / (distance / 1000)) | round(0) | int %}",
+                "      {% set rows.lines = rows.lines + ['| Ø Tempo (Dauer/Distanz) | %d:%02d min/km |' | format(pace // 60, pace % 60)] %}",
+                "    {% endif %}",
+                "  {% endif %}",
+                "  {% for key, name, unit in [('averageHR','Ø Herzfrequenz','bpm'), ('maxHR','Max. Herzfrequenz','bpm'), ('calories','Kalorien','kcal')] %}",
+                "    {% set value = a.get(key) | float(none) %}",
+                "    {% if value is not none and value >= 0 and (key == 'calories' or value > 0) %}{% set rows.lines = rows.lines + ['| ' ~ name ~ ' | ' ~ (value | round(0) | int) ~ ' ' ~ unit ~ ' |'] %}{% endif %}",
+                "  {% endfor %}",
+                "  {% if kind in ['walk','run'] %}",
+                "    {% for key, name, unit in [('elevationGain','Höhenmeter aufwärts','m'), ('averageRunningCadenceInStepsPerMinute','Ø Schrittfrequenz','Schritte/min')] %}",
+                "      {% set value = a.get(key) | float(none) %}",
+                "      {% if value is not none and value >= 0 and (key == 'elevationGain' or value > 0) %}{% set rows.lines = rows.lines + ['| ' ~ name ~ ' | ' ~ (value | round(0) | int) ~ ' ' ~ unit ~ ' |'] %}{% endif %}",
+                "    {% endfor %}",
+                "  {% endif %}",
+                "  {% if kind == 'strength' %}",
+                "    {% for key,name in [('totalSets','Sätze'),('totalReps','Wiederholungen')] %}",
+                "      {% set value = a.get(key) | float(none) %}",
+                "      {% if value is not none and value > 0 %}{% set rows.lines = rows.lines + ['| ' ~ name ~ ' | ' ~ (value | int) ~ ' |'] %}{% endif %}",
+                "    {% endfor %}",
+                "  {% endif %}",
+                "  {% if rows.lines[-1] == '| :--- | ---: |' %}",
+                "    {% set rows.lines = rows.lines[:-3] + ['', 'Keine Detailwerte übermittelt.'] %}",
+                "  {% endif %}",
+                "  {{ rows.lines | join('\\n') }}",
+                "{% elif ns.source %}",
+                "  Keine passende Einheit in den aktuell von Garmin bereitgestellten Aktivitäten.",
+                "{% else %}",
+                "  Noch keine Aktivitätsdaten verfügbar. Prüfe in der Garmin-Connect-Integration, ob „Letzte Aktivität“ und „Letzte Aktivitäten“ aktiviert sind.",
+                "{% endif %}"
+              ]
             },
             "grid_options": {
               "columns": "full"
@@ -1987,7 +2240,84 @@
           {
             "type": "markdown",
             "content": {
-              "$template": "dashboard_3_sections_3_cards_1_content.jinja"
+              "$lines": [
+                "{% set sport = 'yoga' %}",
+                "{% set ids = integration_entities('garmin_connect') %}",
+                "{% set ns = namespace(recent=[], latest=none, latest_ts=0, source=false) %}",
+                "{% for e in ids if e.startswith('sensor.') %}",
+                "  {% if has_value(e) %}",
+                "    {% set data = state_attr(e, 'last_activities') %}",
+                "    {% if data is iterable and data is not string and data is not mapping %}",
+                "      {% set ns.source = true %}",
+                "      {% if data | length > ns.recent | length %}{% set ns.recent = data | select('mapping') | list %}{% endif %}",
+                "    {% endif %}",
+                "    {% if state_attr(e, 'activityType') is not none and state_attr(e, 'activityId') is not none %}",
+                "      {% set ns.source = true %}",
+                "      {% set item = states[e].attributes %}",
+                "      {% set ts = as_timestamp(item.get('startTime') or item.get('startTimeGMT') or item.get('startTimeLocal'), 0) %}",
+                "      {% if ns.latest is none or ts > ns.latest_ts %}{% set ns.latest = item %}{% set ns.latest_ts = ts %}{% endif %}",
+                "    {% endif %}",
+                "  {% endif %}",
+                "{% endfor %}",
+                "{% set activities = ([ns.latest] if ns.latest is not none else []) + ns.recent %}",
+                "{% set selection = namespace(item=none, ts=-1) %}",
+                "{% for a in activities %}",
+                "  {% set raw = a.get('activityType', '') %}",
+                "  {% set t = (raw.get('typeKey', '') if raw is mapping else raw) | string | lower %}",
+                "  {% set kind = 'walk' if 'walking' in t or t == 'walk' else 'run' if 'running' in t or t == 'run' else 'yoga' if 'yoga' in t else 'strength' if 'strength' in t or t == 'weight_training' else 'other' %}",
+                "  {% set ts = as_timestamp(a.get('startTime') or a.get('startTimeGMT') or a.get('startTimeLocal'), 0) %}",
+                "  {% if (sport == 'all' or kind == sport) and (selection.item is none or ts > selection.ts) %}",
+                "    {% set selection.item = a %}{% set selection.ts = ts %}",
+                "  {% endif %}",
+                "{% endfor %}",
+                "{% if selection.item is not none %}",
+                "  {% set a = selection.item %}",
+                "  {% set raw = a.get('activityType', '') %}",
+                "  {% set t = (raw.get('typeKey', '') if raw is mapping else raw) | string | lower %}",
+                "  {% set kind = 'walk' if 'walking' in t or t == 'walk' else 'run' if 'running' in t or t == 'run' else 'yoga' if 'yoga' in t else 'strength' if 'strength' in t or t == 'weight_training' else 'other' %}",
+                "  {% set label = {'walk':'Gehen', 'run':'Laufen', 'yoga':'Yoga', 'strength':'Kraftsport'}.get(kind, t | replace('_',' ') | title or 'Aktivität') %}",
+                "  {% set rows = namespace(lines=['**' ~ label ~ '**']) %}",
+                "  {% if selection.ts > 0 %}{% set rows.lines = rows.lines + [selection.ts | timestamp_custom('%d.%m.%Y · %H:%M', true)] %}{% endif %}",
+                "  {% set rows.lines = rows.lines + ['', '| Messwert | Ergebnis |', '| :--- | ---: |'] %}",
+                "  {% set duration = a.get('duration') | float(none) %}",
+                "  {% set distance = a.get('distance') | float(none) %}",
+                "  {% if duration is not none and duration >= 0 %}",
+                "    {% set sec = duration | round(0) | int %}",
+                "    {% set rows.lines = rows.lines + ['| Dauer | %d:%02d:%02d h |' | format(sec // 3600, (sec % 3600) // 60, sec % 60)] %}",
+                "  {% endif %}",
+                "  {% if kind in ['walk','run'] and distance is not none and distance > 0 %}",
+                "    {% set rows.lines = rows.lines + ['| Distanz | %.2f km |' | format(distance / 1000)] %}",
+                "    {% if duration is not none and duration > 0 %}",
+                "      {% set pace = (duration / (distance / 1000)) | round(0) | int %}",
+                "      {% set rows.lines = rows.lines + ['| Ø Tempo (Dauer/Distanz) | %d:%02d min/km |' | format(pace // 60, pace % 60)] %}",
+                "    {% endif %}",
+                "  {% endif %}",
+                "  {% for key, name, unit in [('averageHR','Ø Herzfrequenz','bpm'), ('maxHR','Max. Herzfrequenz','bpm'), ('calories','Kalorien','kcal')] %}",
+                "    {% set value = a.get(key) | float(none) %}",
+                "    {% if value is not none and value >= 0 and (key == 'calories' or value > 0) %}{% set rows.lines = rows.lines + ['| ' ~ name ~ ' | ' ~ (value | round(0) | int) ~ ' ' ~ unit ~ ' |'] %}{% endif %}",
+                "  {% endfor %}",
+                "  {% if kind in ['walk','run'] %}",
+                "    {% for key, name, unit in [('elevationGain','Höhenmeter aufwärts','m'), ('averageRunningCadenceInStepsPerMinute','Ø Schrittfrequenz','Schritte/min')] %}",
+                "      {% set value = a.get(key) | float(none) %}",
+                "      {% if value is not none and value >= 0 and (key == 'elevationGain' or value > 0) %}{% set rows.lines = rows.lines + ['| ' ~ name ~ ' | ' ~ (value | round(0) | int) ~ ' ' ~ unit ~ ' |'] %}{% endif %}",
+                "    {% endfor %}",
+                "  {% endif %}",
+                "  {% if kind == 'strength' %}",
+                "    {% for key,name in [('totalSets','Sätze'),('totalReps','Wiederholungen')] %}",
+                "      {% set value = a.get(key) | float(none) %}",
+                "      {% if value is not none and value > 0 %}{% set rows.lines = rows.lines + ['| ' ~ name ~ ' | ' ~ (value | int) ~ ' |'] %}{% endif %}",
+                "    {% endfor %}",
+                "  {% endif %}",
+                "  {% if rows.lines[-1] == '| :--- | ---: |' %}",
+                "    {% set rows.lines = rows.lines[:-3] + ['', 'Keine Detailwerte übermittelt.'] %}",
+                "  {% endif %}",
+                "  {{ rows.lines | join('\\n') }}",
+                "{% elif ns.source %}",
+                "  Keine passende Einheit in den aktuell von Garmin bereitgestellten Aktivitäten.",
+                "{% else %}",
+                "  Noch keine Aktivitätsdaten verfügbar. Prüfe in der Garmin-Connect-Integration, ob „Letzte Aktivität“ und „Letzte Aktivitäten“ aktiviert sind.",
+                "{% endif %}"
+              ]
             },
             "grid_options": {
               "columns": "full"
@@ -2006,7 +2336,84 @@
           {
             "type": "markdown",
             "content": {
-              "$template": "dashboard_3_sections_4_cards_1_content.jinja"
+              "$lines": [
+                "{% set sport = 'strength' %}",
+                "{% set ids = integration_entities('garmin_connect') %}",
+                "{% set ns = namespace(recent=[], latest=none, latest_ts=0, source=false) %}",
+                "{% for e in ids if e.startswith('sensor.') %}",
+                "  {% if has_value(e) %}",
+                "    {% set data = state_attr(e, 'last_activities') %}",
+                "    {% if data is iterable and data is not string and data is not mapping %}",
+                "      {% set ns.source = true %}",
+                "      {% if data | length > ns.recent | length %}{% set ns.recent = data | select('mapping') | list %}{% endif %}",
+                "    {% endif %}",
+                "    {% if state_attr(e, 'activityType') is not none and state_attr(e, 'activityId') is not none %}",
+                "      {% set ns.source = true %}",
+                "      {% set item = states[e].attributes %}",
+                "      {% set ts = as_timestamp(item.get('startTime') or item.get('startTimeGMT') or item.get('startTimeLocal'), 0) %}",
+                "      {% if ns.latest is none or ts > ns.latest_ts %}{% set ns.latest = item %}{% set ns.latest_ts = ts %}{% endif %}",
+                "    {% endif %}",
+                "  {% endif %}",
+                "{% endfor %}",
+                "{% set activities = ([ns.latest] if ns.latest is not none else []) + ns.recent %}",
+                "{% set selection = namespace(item=none, ts=-1) %}",
+                "{% for a in activities %}",
+                "  {% set raw = a.get('activityType', '') %}",
+                "  {% set t = (raw.get('typeKey', '') if raw is mapping else raw) | string | lower %}",
+                "  {% set kind = 'walk' if 'walking' in t or t == 'walk' else 'run' if 'running' in t or t == 'run' else 'yoga' if 'yoga' in t else 'strength' if 'strength' in t or t == 'weight_training' else 'other' %}",
+                "  {% set ts = as_timestamp(a.get('startTime') or a.get('startTimeGMT') or a.get('startTimeLocal'), 0) %}",
+                "  {% if (sport == 'all' or kind == sport) and (selection.item is none or ts > selection.ts) %}",
+                "    {% set selection.item = a %}{% set selection.ts = ts %}",
+                "  {% endif %}",
+                "{% endfor %}",
+                "{% if selection.item is not none %}",
+                "  {% set a = selection.item %}",
+                "  {% set raw = a.get('activityType', '') %}",
+                "  {% set t = (raw.get('typeKey', '') if raw is mapping else raw) | string | lower %}",
+                "  {% set kind = 'walk' if 'walking' in t or t == 'walk' else 'run' if 'running' in t or t == 'run' else 'yoga' if 'yoga' in t else 'strength' if 'strength' in t or t == 'weight_training' else 'other' %}",
+                "  {% set label = {'walk':'Gehen', 'run':'Laufen', 'yoga':'Yoga', 'strength':'Kraftsport'}.get(kind, t | replace('_',' ') | title or 'Aktivität') %}",
+                "  {% set rows = namespace(lines=['**' ~ label ~ '**']) %}",
+                "  {% if selection.ts > 0 %}{% set rows.lines = rows.lines + [selection.ts | timestamp_custom('%d.%m.%Y · %H:%M', true)] %}{% endif %}",
+                "  {% set rows.lines = rows.lines + ['', '| Messwert | Ergebnis |', '| :--- | ---: |'] %}",
+                "  {% set duration = a.get('duration') | float(none) %}",
+                "  {% set distance = a.get('distance') | float(none) %}",
+                "  {% if duration is not none and duration >= 0 %}",
+                "    {% set sec = duration | round(0) | int %}",
+                "    {% set rows.lines = rows.lines + ['| Dauer | %d:%02d:%02d h |' | format(sec // 3600, (sec % 3600) // 60, sec % 60)] %}",
+                "  {% endif %}",
+                "  {% if kind in ['walk','run'] and distance is not none and distance > 0 %}",
+                "    {% set rows.lines = rows.lines + ['| Distanz | %.2f km |' | format(distance / 1000)] %}",
+                "    {% if duration is not none and duration > 0 %}",
+                "      {% set pace = (duration / (distance / 1000)) | round(0) | int %}",
+                "      {% set rows.lines = rows.lines + ['| Ø Tempo (Dauer/Distanz) | %d:%02d min/km |' | format(pace // 60, pace % 60)] %}",
+                "    {% endif %}",
+                "  {% endif %}",
+                "  {% for key, name, unit in [('averageHR','Ø Herzfrequenz','bpm'), ('maxHR','Max. Herzfrequenz','bpm'), ('calories','Kalorien','kcal')] %}",
+                "    {% set value = a.get(key) | float(none) %}",
+                "    {% if value is not none and value >= 0 and (key == 'calories' or value > 0) %}{% set rows.lines = rows.lines + ['| ' ~ name ~ ' | ' ~ (value | round(0) | int) ~ ' ' ~ unit ~ ' |'] %}{% endif %}",
+                "  {% endfor %}",
+                "  {% if kind in ['walk','run'] %}",
+                "    {% for key, name, unit in [('elevationGain','Höhenmeter aufwärts','m'), ('averageRunningCadenceInStepsPerMinute','Ø Schrittfrequenz','Schritte/min')] %}",
+                "      {% set value = a.get(key) | float(none) %}",
+                "      {% if value is not none and value >= 0 and (key == 'elevationGain' or value > 0) %}{% set rows.lines = rows.lines + ['| ' ~ name ~ ' | ' ~ (value | round(0) | int) ~ ' ' ~ unit ~ ' |'] %}{% endif %}",
+                "    {% endfor %}",
+                "  {% endif %}",
+                "  {% if kind == 'strength' %}",
+                "    {% for key,name in [('totalSets','Sätze'),('totalReps','Wiederholungen')] %}",
+                "      {% set value = a.get(key) | float(none) %}",
+                "      {% if value is not none and value > 0 %}{% set rows.lines = rows.lines + ['| ' ~ name ~ ' | ' ~ (value | int) ~ ' |'] %}{% endif %}",
+                "    {% endfor %}",
+                "  {% endif %}",
+                "  {% if rows.lines[-1] == '| :--- | ---: |' %}",
+                "    {% set rows.lines = rows.lines[:-3] + ['', 'Keine Detailwerte übermittelt.'] %}",
+                "  {% endif %}",
+                "  {{ rows.lines | join('\\n') }}",
+                "{% elif ns.source %}",
+                "  Keine passende Einheit in den aktuell von Garmin bereitgestellten Aktivitäten.",
+                "{% else %}",
+                "  Noch keine Aktivitätsdaten verfügbar. Prüfe in der Garmin-Connect-Integration, ob „Letzte Aktivität“ und „Letzte Aktivitäten“ aktiviert sind.",
+                "{% endif %}"
+              ]
             },
             "grid_options": {
               "columns": "full"
@@ -2416,7 +2823,12 @@
           {
             "type": "markdown",
             "content": {
-              "$template": "dashboard_4_sections_0_cards_19_content.jinja"
+              "$lines": [
+                "{% set r=state_attr('sensor.fitness_recovery_auswertung','report') or {} %}",
+                "**Bewertung:** {% if r.get('source') == 'archiv' %}Bestätigte Nacht vom {{ r.date }}{% elif r.get('source') == 'live' %}Vorläufige Garmin-Livewerte (Datum unbestätigt){% else %}Keine vollständigen Garmin-Schlafdaten{% endif %}.",
+                "",
+                "Datenabdeckung: Recovery-Modell. Livewerte vor Archivierung prüfen."
+              ]
             },
             "grid_options": {
               "columns": "full"
@@ -2597,7 +3009,13 @@
           {
             "type": "markdown",
             "content": {
-              "$template": "dashboard_4_sections_1_cards_7_content.jinja"
+              "$lines": [
+                "{% set r=state_attr('sensor.fitness_recovery_auswertung','report') or {} %}",
+                "{% set c=r.get('group_coverage',{}) %}",
+                "**Teil-Datenabdeckung:** {% for k,v in c.items() %}{{ k|capitalize }} {{ v }} %{% if not loop.last %} · {% endif %}{% else %}Noch keine Bewertung{% endfor %}.",
+                "",
+                "HFV/Ruhepuls: Referenznächte erforderlich. Wohlbefinden: Eingabe erforderlich."
+              ]
             },
             "grid_options": {
               "columns": "full"
@@ -2672,7 +3090,25 @@
           {
             "type": "markdown",
             "content": {
-              "$template": "dashboard_4_sections_2_cards_6_content.jinja"
+              "$lines": [
+                "{% set m=state_attr('sensor.fitness_garmin_kalibrierung','model') or {} %}",
+                "{% set r=state_attr('sensor.fitness_garmin_vergleich','result') or {} %}",
+                "**Lernstatus:** {{ {'learning':'Lernphase (mindestens 30 Nächte)','variation':'Zu geringe Streuung der Trainingsdaten','rejected':'Validierung nicht bestanden','validated':'Validierung bestanden'}.get(m.get('status'),'Warte auf Daten') }}",
+                "",
+                "Gültige Vergleichsnächte: **{{ m.get('n',0) }}** / 30 (Mindestanzahl).",
+                "",
+                "{% if m.get('test_n') %}Training: {{ m.get('train_n') }} · Test: {{ m.get('test_n') }} Nächte.{% endif %}",
+                "",
+                "{% if m.get('test_mae') is not none %}Mittlerer absoluter Testfehler: **{{ m.test_mae }} Punkte** · untrainiertes Modell {{ m.baseline_mae }} · konstanter Trainingsmittelwert {{ m.mean_mae }}.{% endif %}",
+                "",
+                "{% if r.get('weight') is not none %}Aktiver Dauereinfluss: {{ r.weight }} % · Kurvenexponent: {{ r.gamma }} · {{ 'gelernt' if r.learned else 'vorläufig' }}.{% endif %}",
+                "",
+                "{% if m.get('accepted') %}Gelernte Gewichte innerhalb der Qualitätskomponente (Schlafphasen / Stress / Kontinuität): {{ (m.profile[0]*100)|round(0) }} / {{ (m.profile[1]*100)|round(0) }} / {{ (m.profile[2]*100)|round(0) }} %. Modell-Offset: {{ m.bias|round(1) }} Punkte.{% endif %}",
+                "",
+                "Modus: {{ 'Unabhängige Schätzung' if r.get('mode')=='independent' else 'Garmin-Original + Zielkorrektur' }}.",
+                "",
+                "Vergleichsziel = Modellannahme. Sleep Coach: kommende Nacht. HFV/Ruhepuls separat."
+              ]
             },
             "grid_options": {
               "columns": "full"
@@ -2887,7 +3323,13 @@
           {
             "type": "markdown",
             "content": {
-              "$template": "dashboard_4_sections_3_cards_9_content.jinja"
+              "$lines": [
+                "Grau: nicht zugeordnet. Wachzeit separat.",
+                "",
+                "{% set n=state_attr('sensor.fitness_schlafarchiv','rows') or [] %}**Archiv:** {{ n|count }} Nacht/Nächte (heute + 90 vorherige Kalendertage). {% if n %}Letztes Datum: {{ n[-1][0] }}.{% endif %}",
+                "",
+                "Ohne bestätigte Datumsquelle: Nacht manuell speichern."
+              ]
             },
             "grid_options": {
               "columns": "full"
@@ -3394,7 +3836,17 @@
           {
             "type": "markdown",
             "content": {
-              "$template": "dashboard_4_sections_5_cards_18_content.jinja"
+              "$lines": [
+                "{% set refs=state_attr('sensor.fitness_bb_tagesreferenzen','referenzen') or {} %}",
+                "**Body Battery · Lernreferenz (Median)**",
+                "",
+                "{% set ns=namespace(lines=['| Messwert | Kurz | Lang | n kurz/lang |','| :--- | ---: | ---: | ---: |']) %}",
+                "{% for k,label in [('geladen','Ladung'),('verbraucht','Entladung'),('minimum','Minimum'),('maximum','Maximum')] %}",
+                "  {% set r=refs.get(k,{}) %}{% set a=r.get('kurz',{}) %}{% set b=r.get('lang',{}) %}",
+                "  {% set ns.lines=ns.lines+['| '~label~' | '~(a.get('median') if a.get('median') is not none else '–')~' | '~(b.get('median') if b.get('median') is not none else '–')~' | '~a.get('n',0)~'/'~b.get('n',0)~' |'] %}",
+                "{% endfor %}",
+                "{{ ns.lines | join('\\n') }}"
+              ]
             },
             "grid_options": {
               "columns": "full"
@@ -3403,7 +3855,17 @@
           {
             "type": "markdown",
             "content": {
-              "$template": "dashboard_4_sections_5_cards_19_content.jinja"
+              "$lines": [
+                "{% set m=state_attr('sensor.fitness_bb_modell','result') or {} %}",
+                "**Persönliche Body Battery:** 5–100 · modellierte Ladung, keine zusätzliche gemessene Erholung.",
+                "",
+                "**Datenbasis:** {{ {'identisch':'Gleiches Ziel','archiv':'Bestätigte Nacht','live_vorlaeufig':'Vorläufige Livewerte','garmin_fallback':'Garmin unverändert – kein aktueller Nachtgewinn'}.get(m.get('source'),'Noch keine Daten') }}. Kapazität am Schlafende: {{ 'berücksichtigt' if m.get('capacity_verified') else 'nicht verifiziert' }}.",
+                "",
+                "{% set r=state_attr('sensor.fitness_recovery_auswertung','report') or {} %}{% set b=r.get('battery',{}) %}",
+                "**Referenz:** {{ b.get('n',0) }} vergleichbare Nächte. Start/Ende: {{ b.get('start') if b.get('start') is not none else '–' }} / {{ b.get('end') if b.get('end') is not none else '–' }} Punkte.",
+                "",
+                "Energieindex: relative Laderate. Nächte mit Endstand ≥95 ausgeschlossen. Persönliche Tagesextrema: seit Mitternacht beobachtet."
+              ]
             },
             "grid_options": {
               "columns": "full"
@@ -3440,7 +3902,17 @@
           {
             "type": "markdown",
             "content": {
-              "$template": "dashboard_4_sections_6_cards_1_content.jinja"
+              "$lines": [
+                "{% set r=state_attr('sensor.fitness_recovery_auswertung','report') or {} %}",
+                "**Referenznächte:** {{ r.get('reference_count',0) }} kurz / {{ r.get('long_count',0) }} lang (jeweils vor der bewerteten Nacht).",
+                "",
+                "{% set ns=namespace(lines=['| Messwert | Kurzzeit | Langzeit | n kurz/lang |','| :--- | ---: | ---: | ---: |']) %}",
+                "{% for k,l in [('duration','Dauer (min)'),('deep','Tiefschlaf (min)'),('rem','REM (min)'),('stress','Stress'),('hrv','HFV (ms)'),('rhr','Ruhepuls (bpm)'),('sleep_hr','Schlafpuls (bpm)'),('resp','Atmung (/min)')] %}",
+                "{% set v=r.get('refs',{}).get(k,{}) %}",
+                "{% set ns.lines=ns.lines+['| '~l~' | '~(v.get('median') if v.get('median') is not none else '–')~' | '~(v.get('long_median') if v.get('long_median') is not none else '–')~' | '~v.get('n',0)~'/'~v.get('long_n',0)~' |'] %}",
+                "{% endfor %}",
+                "{{ ns.lines | join('\\n') }}"
+              ]
             },
             "grid_options": {
               "columns": "full"
@@ -3449,7 +3921,18 @@
           {
             "type": "markdown",
             "content": {
-              "$template": "dashboard_4_sections_6_cards_2_content.jinja"
+              "$lines": [
+                "{% set r=state_attr('sensor.fitness_recovery_auswertung','report') or {} %}",
+                "{% set refs=r.get('refs',{}) %}",
+                "**Persönlicher mittlerer Bereich (25.–75. Perzentil, Kurzzeit):**",
+                "",
+                "{% for k,l in [('hrv','HFV (ms)'),('rhr','Ruhepuls (bpm)'),('sleep_hr','Schlafpuls (bpm)'),('resp','Atmung (/min)')] %}",
+                "{% set v=refs.get(k,{}) %}",
+                "- {{ l }}: {% if v.get('q25') is not none %}{{ v.q25 }}–{{ v.q75 }}{% else %}Noch keine Referenz{% endif %}",
+                "{% endfor %}",
+                "",
+                "Statistischer, kein medizinischer Referenzbereich."
+              ]
             },
             "grid_options": {
               "columns": "full"
@@ -3458,7 +3941,20 @@
           {
             "type": "markdown",
             "content": {
-              "$template": "dashboard_4_sections_6_cards_3_content.jinja"
+              "$lines": [
+                "{% set r=state_attr('sensor.fitness_recovery_auswertung','report') or {} %}",
+                "**Schlafdauer und Wohlbefinden – explorative Auswertung**",
+                "",
+                "| Dauerbereich | Nächte | Median (1–10) |",
+                "| :--- | ---: | ---: |",
+                "{% for b in r.get('bins',[]) %}",
+                "| {{ b.minutes//60 }}:{{ '%02d'|format(b.minutes%60) }}–{{ (b.minutes+30)//60 }}:{{ '%02d'|format((b.minutes+30)%60) }} h | {{ b.n }} | {{ b.median }} |",
+                "{% endfor %}",
+                "{% set best=r.get('best_bin') %}",
+                "{% if best %}Höchster beobachteter Median: Bereich ab {{ best.minutes }} Minuten.{% else %}Noch zu wenig vergleichbare Nächte mit beiden Rückmeldungen.{% endif %}",
+                "",
+                "Mind. 5 Nächte je Gruppe, 2 Gruppen; keine Kausalaussage."
+              ]
             },
             "grid_options": {
               "columns": "full"
@@ -3525,7 +4021,11 @@
           {
             "type": "markdown",
             "content": {
-              "$template": "dashboard_4_sections_7_cards_4_content.jinja"
+              "$lines": [
+                "Zuerst Nacht archivieren, danach Rückmeldungen speichern (1–10).",
+                "",
+                "{% set rows=state_attr('sensor.fitness_schlafarchiv','rows') or [] %}{% set n=rows[-1] if rows else none %}Letzte gespeicherte Nacht: {{ n[0] if n else '–' }} · morgens {{ n[20] if n and n[20] is not none else '–' }} · tagsüber {{ n[21] if n and n[21] is not none else '–' }}."
+              ]
             },
             "grid_options": {
               "columns": "full"
@@ -4030,7 +4530,17 @@
           {
             "type": "markdown",
             "content": {
-              "$template": "dashboard_4_sections_10_cards_4_content.jinja"
+              "$lines": [
+                "{% set days=state_attr('sensor.fitness_recovery_tagesarchiv','rows') or [] %}",
+                " **Tagesarchiv:** {{ days|count }} Tage. {% if days %}Letztes Datum: {{ days[-1][0] }}.{% endif %}",
+                "",
+                "{% set rs=state_attr('sensor.fitness_recovery_tageszusammenhaenge','correlations') or [] %}",
+                "{% set ns=namespace(lines=['| Vortag | Folgenacht | n | r |','| :--- | :--- | ---: | ---: |']) %}",
+                "{% for c in rs if c.r is not none %}{% set ns.lines=ns.lines+['| '~c.x~' | '~c.y~' | '~c.n~' | '~c.r~' |'] %}{% endfor %}",
+                "{% if ns.lines|count>2 %}{{ ns.lines|join('\\n') }}{% else %}Noch keine auswertbaren Paare. Mindestens 14 vollständige Datumspaare erforderlich.{% endif %}",
+                "",
+                "r: Pearson-Korrelation, keine Kausalität. Garmin-Vortag ab 10 Uhr stündlich, heutiger Schnappschuss 23:45 Uhr."
+              ]
             },
             "grid_options": {
               "columns": "full"

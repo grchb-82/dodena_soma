@@ -22,7 +22,8 @@
     "error": {
       "missing_driver": "MariaDB-Treiber fehlt.",
       "unsafe_database": "Unsichere oder fremde Datenbank.",
-      "cannot_connect": "Verbindung fehlgeschlagen."
+      "cannot_connect": "Verbindung fehlgeschlagen.",
+      "invalid_resources": "SOMA-Installation unvollständig. Bitte HACS-Paket erneut installieren und Home Assistant neu starten."
     },
     "abort": {
       "already_configured": "Bereits eingerichtet.",

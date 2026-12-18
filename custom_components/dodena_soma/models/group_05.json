@@ -33,34 +33,73 @@
         "vigorous_min": "{% set x=states('sensor.vigorous_intensity')|float(none) %} {{ x|round(2) if x is not none and 0<=x<=1440 else none }}",
         "stress": "{% set x=states('sensor.avg_stress_level')|float(none) %} {{ x|round(2) if x is not none and 0<=x<=100 else none }}",
         "drain": {
-          "$template": "group_05_actions_0_variables_drain.jinja"
+          "$lines": [
+            "{% set e=states('input_text.fitness_recovery_bb_drain_entitaet')|trim %}",
+            " {% if not e.startswith('sensor.') %}{% set e='sensor.body_battery_drained' %}{% endif %}",
+            " {% set x=states(e)|float(none) if e.startswith('sensor.') else none %}",
+            " {{ x|abs|round(2) if x is not none and -1000<=x<=1000 else none }}"
+          ]
         },
         "training_load": {
-          "$template": "group_05_actions_0_variables_training_load.jinja"
+          "$lines": [
+            "{% set e=states('input_text.fitness_recovery_traininglast_entitaet')|trim %}",
+            " {% if not e.startswith('sensor.') %}{% set e='' %}{% endif %}",
+            " {% set x=states(e)|float(none) if e.startswith('sensor.') else none %}",
+            " {{ x|round(2) if x is not none and 0<=x<=10000 else none }}"
+          ]
         },
         "bb_charge": {
-          "$template": "group_05_actions_0_variables_bb_charge.jinja"
+          "$lines": [
+            "{% set e = 'sensor.garmin_connect_body_battery_geladen_gestern' if yesterday else 'sensor.body_battery_charged' %}",
+            "{% set x = states(e)|float(none) %}",
+            "{{ x|round(2) if x is not none and 0 <= x <= 1000 else none }}"
+          ]
         },
         "bb_drain": {
-          "$template": "group_05_actions_0_variables_bb_drain.jinja"
+          "$lines": [
+            "{% set e = 'sensor.garmin_connect_body_battery_verbraucht_gestern' if yesterday else 'sensor.body_battery_drained' %}",
+            "{% set x = states(e)|float(none) %}",
+            "{{ x|abs|round(2) if x is not none and -1000 <= x <= 1000 else none }}"
+          ]
         },
         "bb_min": {
-          "$template": "group_05_actions_0_variables_bb_min.jinja"
+          "$lines": [
+            "{% set e = 'sensor.garmin_connect_body_battery_tiefstwert_gestern' if yesterday else 'sensor.body_battery_lowest' %}",
+            "{% set x = states(e)|float(none) %}",
+            "{{ x if x is not none and 5 <= x <= 100 else none }}"
+          ]
         },
         "bb_max": {
-          "$template": "group_05_actions_0_variables_bb_max.jinja"
+          "$lines": [
+            "{% set e = 'sensor.garmin_connect_body_battery_hochstwert_gestern' if yesterday else 'sensor.body_battery_highest' %}",
+            "{% set x = states(e)|float(none) %}",
+            "{{ x if x is not none and 5 <= x <= 100 else none }}"
+          ]
         },
         "bb_pmin": "{{ states('sensor.fitness_bb_tagesminimum')|float(none) if not yesterday and state_attr('sensor.fitness_bb_tagesminimum','datum') == date else none }}",
         "bb_pmax": "{{ states('sensor.fitness_bb_tagesmaximum')|float(none) if not yesterday and state_attr('sensor.fitness_bb_tagesmaximum','datum') == date else none }}",
         "yesterday_fresh": {
-          "$template": "group_05_actions_0_variables_yesterday_fresh.jinja"
+          "$lines": [
+            "{% set ns=namespace(ok=true) %}",
+            "{% for e in ['sensor.garmin_connect_body_battery_geladen_gestern','sensor.garmin_connect_body_battery_verbraucht_gestern','sensor.garmin_connect_body_battery_tiefstwert_gestern','sensor.garmin_connect_body_battery_hochstwert_gestern'] %}",
+            "  {% if not has_value(e) or as_local(states[e].last_reported | default(states[e].last_updated)).date() != now().date() %}{% set ns.ok=false %}{% endif %}",
+            "{% endfor %}",
+            "{{ ns.ok }}"
+          ]
         }
       }
     },
     {
       "variables": {
         "valid": {
-          "$template": "group_05_actions_1_variables_valid.jinja"
+          "$lines": [
+            "{% set enabled = trigger.id in ['manual','yesterday_manual'] or is_state('input_boolean.fitness_recovery_tagesauto','on') %}",
+            "{% if yesterday %}",
+            "  {{ enabled and (trigger.id == 'yesterday_manual' or (now().hour >= 10 and yesterday_fresh)) and bb_charge is not none and bb_drain is not none and bb_min is not none and bb_max is not none and bb_min <= bb_max }}",
+            "{% else %}",
+            "  {{ enabled and [steps,active_min,vigorous_min,stress,drain,training_load,bb_charge,bb_drain,bb_min,bb_max]|reject('none')|list|count>0 }}",
+            "{% endif %}"
+          ]
         }
       }
     }
@@ -75,7 +114,23 @@
       "attributes": {
         "columns": "{{ ['date','steps','active_min','vigorous_min','stress','drain','training_load','bb_charge','bb_drain','bb_min','bb_max','bb_personal_min','bb_personal_max','bb_source'] }}",
         "rows": {
-          "$template": "group_05_sensor_0_attributes_rows.jinja"
+          "$lines": [
+            "{% set rows=this.attributes.get('rows',[]) or [] %}",
+            "{% set retained=rows|selectattr('0','ge',cutoff)|selectattr('0','le',now().date().isoformat())|list %}",
+            "{% if valid %}",
+            "  {% set prior=(retained|selectattr('0','eq',date)|list|first|default([date])) %}",
+            "  {% set prior=((prior|list) + [none]*14)[:14] %}",
+            "  {% if yesterday %}",
+            "    {% set row=prior[:7]+[bb_charge,bb_drain,bb_min,bb_max]+prior[11:13]+['garmin_vortag'] %}",
+            "  {% else %}",
+            "    {% set row=[date,steps,active_min,vigorous_min,stress,drain,training_load,bb_charge,bb_drain,bb_min,bb_max,bb_pmin,bb_pmax,'snapshot'] %}",
+            "    {% set merged=namespace(row=[]) %}",
+            "    {% for i in range(14) %}{% set merged.row=merged.row+[row[i] if row[i] is not none else prior[i]] %}{% endfor %}",
+            "    {% set row=merged.row %}",
+            "  {% endif %}",
+            "  {{ ((retained|rejectattr('0','eq',date)|list)+[row])|sort(attribute='0') }}",
+            "{% else %}{{ retained }}{% endif %}"
+          ]
         }
       }
     }

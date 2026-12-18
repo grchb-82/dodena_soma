@@ -8,5 +8,5 @@ async def register_panel(hass):
     if not hass.data.get(DOMAIN+'_static'):
         await hass.http.async_register_static_paths([StaticPathConfig(STATIC,str(Path(__file__).parent/'frontend'),False)])
         hass.data[DOMAIN+'_static']=True
-    await panel_custom.async_register_panel(hass,frontend_url_path=PATH,webcomponent_name='dodena-soma-panel-v010',sidebar_title='SOMA',sidebar_icon='mdi:heart-pulse',module_url=STATIC+'/panel-v010.js',require_admin=True,embed_iframe=False,config={})
+    await panel_custom.async_register_panel(hass,frontend_url_path=PATH,webcomponent_name='dodena-soma-panel-v011',sidebar_title='SOMA',sidebar_icon='mdi:heart-pulse',module_url=STATIC+'/panel-v011.js',require_admin=True,embed_iframe=False,config={})
 def remove_panel(hass):frontend.async_remove_panel(hass,PATH)

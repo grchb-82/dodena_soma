@@ -8,7 +8,43 @@
       "state": "{{ now().date().isoformat() }}",
       "attributes": {
         "result": {
-          "$template": "group_12_sensor_0_attributes_result.jinja"
+          "$lines": [
+            "{% set g = states('sensor.body_battery_most_recent') | float(none) %}",
+            "{% set goal = states('input_number.fitness_schlafziel') | float(none) %}",
+            "{% set ref = states('input_number.fitness_recovery_kalibrierung_vergleichsziel') | float(none) %}",
+            "{% set r = state_attr('sensor.fitness_recovery_auswertung','report') or {} %}",
+            "{% set b = r.get('battery',{}) %}",
+            "{% set today = now().date().isoformat() %}",
+            "{% set gain_entity = 'sensor.garmin_connect_body_battery_veranderung_im_schlaf' %}",
+            "{% set fresh = has_value(gain_entity) and as_local(states[gain_entity].last_reported).date().isoformat() == today %}",
+            "{% set source_ok = r.get('date') == today and (r.get('source') == 'archiv' or (r.get('source') == 'live' and fresh)) %}",
+            "{% set raw_gain = b.get('gain') | float(none) if source_ok else none %}",
+            "{% set gain = raw_gain if raw_gain is not none and -95 <= raw_gain <= 95 else none %}",
+            "{% set start = b.get('start') | float(none) %}",
+            "{% set end = b.get('end') | float(none) %}",
+            "{% set pair = source_ok and b.get('pair_ok',false) and start is not none and end is not none and 5 <= start <= 100 and 5 <= end <= 100 %}",
+            "{% set valid_goal = goal is not none and ref is not none and 4 <= goal <= 12 and 4 <= ref <= 12 %}",
+            "{% set factor = ref/goal if valid_goal else none %}",
+            "{% set delta = none %}",
+            "{% if gain is not none and factor is not none %}",
+            "  {% if gain > 0 %}",
+            "    {% set headroom = 100-end if pair else 95-gain %}",
+            "    {% set delta = [[gain*(factor-1),headroom]|min,-gain]|max %}",
+            "  {% else %}",
+            "    {% set delta = 0 %}",
+            "  {% endif %}",
+            "{% endif %}",
+            "{% set valid_g = g is not none and 5 <= g <= 100 %}",
+            "{% set applied = 0 %}",
+            "{% if valid_g and delta is not none %}",
+            "  {# Preserve both anchors; taper correction near empty/full, no accumulation. #}",
+            "  {% set magnitude = [delta|abs,g-5,100-g]|min %}",
+            "  {% set applied = magnitude if delta >= 0 else -magnitude %}",
+            "{% endif %}",
+            "{% set level = (g+applied)|round(1) if valid_g else none %}",
+            "{% set status = 'identisch' if valid_goal and goal == ref else 'archiv' if delta is not none and r.get('source') == 'archiv' else 'live_vorlaeufig' if delta is not none else 'garmin_fallback' %}",
+            "{{ {'level':level,'garmin':g if valid_g else none,'gain':gain,'adjusted_gain':(gain+delta)|round(1) if delta is not none else none,'night_adjustment':delta|round(1) if delta is not none else none,'applied_adjustment':applied|round(1) if valid_g else none,'factor':factor|round(3) if factor is not none else none,'source':status,'capacity_verified':pair,'date':today,'minimum':5,'maximum':100} }}"
+          ]
         }
       }
     },

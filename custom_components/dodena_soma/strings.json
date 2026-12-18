@@ -22,7 +22,8 @@
     "error": {
       "missing_driver": "MariaDB driver missing.",
       "unsafe_database": "Unsafe or foreign database.",
-      "cannot_connect": "Connection failed."
+      "cannot_connect": "Connection failed.",
+      "invalid_resources": "Incomplete SOMA installation. Reinstall the HACS package and restart Home Assistant."
     },
     "abort": {
       "already_configured": "Already configured.",

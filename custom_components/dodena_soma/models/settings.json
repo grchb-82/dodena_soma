@@ -281,5 +281,15 @@
     "name": "YAZIO Config Entry ID (Upload-Ziel)",
     "default": "",
     "max": 128
+  },
+  "input_boolean.fitness_soma_auto_garmin": {
+    "kind": "input_boolean",
+    "name": "Tanita automatisch an Garmin Connect senden",
+    "default": false
+  },
+  "input_boolean.fitness_soma_auto_yazio": {
+    "kind": "input_boolean",
+    "name": "Tanita automatisch an YAZIO senden",
+    "default": false
   }
 }

@@ -94,14 +94,124 @@ def write_samples(engine,stamp,values):
     with engine.begin() as c: c.execute(text('INSERT INTO soma_samples (metric,stamp,value,unit) VALUES (:m,:s,:v,:u) ON DUPLICATE KEY UPDATE value=VALUES(value),unit=VALUES(unit)'),[{'m':m,'s':stamp,'v':v,'u':u} for m,v,u in values])
 
 def history(engine,metrics,cutoff):
-    # Bound query per metric; 5-minute samples for 30 days fit within 9,000 rows.
+    """Sparse history plus the last state before the requested boundary."""
+    from .sampling import GAP
     out={}
     with engine.connect() as c:
         for m in metrics:
-            out[m]=[[t.isoformat()+'Z',v,u] for t,v,u in reversed(c.execute(text('SELECT stamp,value,unit FROM soma_samples WHERE metric=:m AND stamp>=:s ORDER BY stamp DESC LIMIT 10000'),{'m':m,'s':cutoff}).all())]
+            params={'m':m,'s':cutoff}
+            rows=list(reversed(c.execute(text('SELECT stamp,value,unit FROM soma_samples '
+                               'WHERE metric=:m AND stamp>=:s ORDER BY stamp DESC LIMIT 10000'),params).all()))
+            # Avoid inventing a continuous history when the cap truncates data.
+            if len(rows)<10000:
+                previous=c.execute(text('SELECT stamp,value,unit FROM soma_samples '
+                                        'WHERE metric=:m AND stamp<:s ORDER BY stamp DESC LIMIT 1'),params).first()
+                if previous:
+                    rows.insert(0,previous)
+            out[m]=[[t.isoformat()+'Z',None if u==GAP else v,'' if u==GAP else u] for t,v,u in rows]
     return out
 
 def get_record(engine,kind,key):
     with engine.connect() as c:
         value=c.execute(text('SELECT payload FROM soma_records WHERE kind=:k AND record_key=:r'),{'k':kind,'r':key}).scalar_one_or_none()
     return json.loads(value) if value is not None else None
+
+
+def latest_samples(engine):
+    """Return one indexed last point per metric, including missing markers."""
+    with engine.connect() as conn:
+        rows = conn.execute(text("""
+            SELECT s.metric,s.stamp,s.value,s.unit FROM soma_samples s
+            JOIN (SELECT metric,MAX(stamp) AS stamp FROM soma_samples GROUP BY metric) latest
+              ON latest.metric=s.metric AND latest.stamp=s.stamp
+        """))
+        return {m:(stamp,value,unit) for m,stamp,value,unit in rows}
+
+
+def write_sparse_samples(engine, rows):
+    if not rows:
+        return
+    with engine.begin() as conn:
+        conn.execute(text('INSERT INTO soma_samples (metric,stamp,value,unit) '
+                          'VALUES (:m,:s,:v,:u) ON DUPLICATE KEY UPDATE '
+                          'value=VALUES(value),unit=VALUES(unit)'),
+                     [{'m':m,'s':stamp,'v':v,'u':u} for m,stamp,v,u in rows])
+
+
+def body_history(engine, cutoff):
+    """Raw Tanita records preserve all original measurement timestamps."""
+    with engine.connect() as conn:
+        rows = conn.execute(text("SELECT payload FROM soma_records WHERE kind='body' "
+                                 "AND record_key>=:cutoff ORDER BY record_key LIMIT 10000"),
+                            {'cutoff':cutoff.isoformat()}).all()
+    return [json.loads(row[0]) for row in rows]
+
+
+def first_body(engine):
+    with engine.connect() as conn:
+        return conn.execute(text("SELECT MIN(record_key) FROM soma_records WHERE kind='body'")).scalar_one_or_none()
+
+
+def store_measurement(engine, item, jobs):
+    """Atomically persist one new measurement and its intended deliveries."""
+    with engine.begin() as conn:
+        old = conn.execute(text("SELECT payload FROM soma_records WHERE kind='body' "
+                                "AND record_key=:key FOR UPDATE"),
+                           {'key':item['Date']}).scalar_one_or_none()
+        if old is not None:
+            if json.loads(old) != item:
+                raise ValueError('Messdatum bereits mit anderen Werten gespeichert.')
+            return False
+        conn.execute(text("INSERT INTO soma_records (kind,record_key,payload) "
+                          "VALUES ('body',:r,:p)"),
+                     {'r':item['Date'],'p':encode(item)})
+        if jobs:
+            conn.execute(text('INSERT INTO soma_records (kind,record_key,payload) '
+                              'VALUES (:k,:r,:p) ON DUPLICATE KEY UPDATE payload=payload'),
+                         [{'k':k,'r':r,'p':encode(p)} for k,r,p in jobs])
+    return True
+
+
+def due_uploads(engine, target, now, limit=10):
+    with engine.connect() as conn:
+        rows = conn.execute(text("""
+            SELECT record_key,payload FROM soma_records
+            WHERE kind='upload' AND record_key LIKE :prefix
+              AND JSON_UNQUOTE(JSON_EXTRACT(payload,'$.status'))='pending'
+              AND JSON_UNQUOTE(JSON_EXTRACT(payload,'$.next_attempt'))<=:now
+            ORDER BY record_key LIMIT :limit
+        """), {'prefix':target+':%','now':now,'limit':limit}).all()
+    return [(key,json.loads(value)) for key,value in rows]
+
+
+def upload_summary(engine):
+    """Recent jobs plus unresolved jobs, without health payloads."""
+    with engine.connect() as conn:
+        rows = conn.execute(text("""
+            SELECT record_key,payload FROM soma_records WHERE kind='upload'
+            ORDER BY record_key DESC LIMIT 100
+        """)).all()
+        unresolved = conn.execute(text("""
+            SELECT record_key,payload FROM soma_records WHERE kind='upload'
+              AND JSON_UNQUOTE(JSON_EXTRACT(payload,'$.status')) IN
+                  ('pending','attempted','sending','review','failed')
+            ORDER BY record_key DESC LIMIT 100
+        """)).all()
+        counts = conn.execute(text("""
+            SELECT JSON_UNQUOTE(JSON_EXTRACT(payload,'$.status')),COUNT(*)
+            FROM soma_records WHERE kind='upload' GROUP BY 1
+        """)).all()
+        last = conn.execute(text("""
+            SELECT SUBSTRING_INDEX(record_key,':',1),MAX(record_key),
+                   MAX(JSON_UNQUOTE(JSON_EXTRACT(payload,'$.updated')))
+            FROM soma_records WHERE kind='upload'
+            AND JSON_UNQUOTE(JSON_EXTRACT(payload,'$.status')) IN ('submitted','confirmed')
+            GROUP BY 1
+        """)).all()
+    result = {}
+    for key,payload in [*unresolved,*rows]:
+        job=json.loads(payload)
+        result[key]={'key':key,'status':job.get('status','review'),
+                     'reason':job.get('reason',''),'attempts':job.get('attempts',0),
+                     'updated':job.get('updated',''),'next_attempt':job.get('next_attempt','')}
+    return {'jobs':list(result.values()),'counts':dict(counts),'last':{target:{'measurement':key.split(':',1)[1],'updated':updated} for target,key,updated in last}}

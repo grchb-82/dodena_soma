@@ -7,7 +7,47 @@
       "state": "{{ now().date().isoformat() }}",
       "attributes": {
         "result": {
-          "$template": "group_08_sensor_0_attributes_result.jinja"
+          "$lines": [
+            "{% macro clip(x) %}{{ [[x,0]|max,100]|min }}{% endmacro %}",
+            "{% macro features(n, ref) %}",
+            "  {% if n is sequence and n is not string and n|count >= 23 and n[1] is number and n[1]>0 and n[2] is number and n[3] is number and n[4] is number and n[5] is number and n[7] is number and n[8] is number and n[9] is number and ref>0 %}",
+            "    {% set total=n[1] %}",
+            "    {% set deep=0.5*(clip(100*n[2]/(0.15*total))|float)+0.5*(clip(100*n[2]/(0.15*ref))|float) %}",
+            "    {% set rem=0.5*(clip(100*n[4]/(0.20*total))|float)+0.5*(clip(100*n[4]/(0.20*ref))|float) %}",
+            "    {% set light=clip(100-4*([45-100*n[3]/total,100*n[3]/total-65,0]|max))|float %}",
+            "    {% set phase=0.4*deep+0.45*rem+0.15*light %}",
+            "    {% set stress=clip(100-2*([n[7]-10,0]|max))|float %}",
+            "    {% set awake=clip(100-4*([100*n[5]/(total+n[5])-5,0]|max))|float %}",
+            "    {% set awaken=clip(100-25*n[8]/(total/60))|float %}",
+            "    {% set restless=clip(100-5*([n[9]/(total/60)-5,0]|max))|float %}",
+            "    {{ [total,phase,stress,(7*awake+4*awaken+4*restless)/15]|to_json }}",
+            "  {% else %}{{ []|to_json }}{% endif %}",
+            "{% endmacro %}",
+            "{% macro prediction(f, goal, w, gamma, profile, bias) %}",
+            "  {% set duration=100*(([f[0]/goal,1]|min)**gamma) %}",
+            "  {% set q=profile[0]*f[1]+profile[1]*f[2]+profile[2]*f[3] %}",
+            "  {{ w*duration+(1-w)*q+bias }}",
+            "{% endmacro %}",
+            "{% set r=state_attr('sensor.fitness_recovery_auswertung','report') or {} %}",
+            "{% set n=r.get('night') %}",
+            "{% set model=state_attr('sensor.fitness_garmin_kalibrierung','model') or {} %}",
+            "{% set ref=states('input_number.fitness_recovery_kalibrierung_vergleichsziel')|float(0)*60 %}",
+            "{% set goal=states('input_number.fitness_schlafziel')|float(0)*60 %}",
+            "{% set fallback=states('input_number.fitness_recovery_kalibrierung_dauergewicht')|float(-1)/100 %}",
+            "{% if n is not none and n|count>=23 and n[1] is number and n[1]>0 and ref>0 and goal>0 and 0<=fallback<=1 and is_state('input_boolean.fitness_recovery_v4_initialisiert','on') %}",
+            "  {% set learned=model.get('accepted',false) and model.get('reference')==ref %}",
+            "  {% set w=model.weight if learned else fallback %}{% set gamma=model.gamma if learned else 1 %}",
+            "  {% set dr=100*(([n[1]/ref,1]|min)**gamma) %}{% set dp=100*(([n[1]/goal,1]|min)**gamma) %}",
+            "  {% set delta=w*(dp-dr) %}",
+            "  {% set original=n[19] if n[19] is number and 0<=n[19]<=100 else none %}",
+            "  {% set anchored=clip(original+delta)|float if original is not none else none %}",
+            "  {% set f=features(n,ref)|from_json %}",
+            "  {% set estimate=clip(prediction(f,ref,w,gamma,model.profile,model.bias)|float)|float if learned and f|count==4 else none %}",
+            "  {% set personal_estimate=clip(prediction(f,goal,w,gamma,model.profile,model.bias)|float)|float if learned and f|count==4 else none %}",
+            "  {% set independent=is_state('input_boolean.fitness_recovery_kalibrierung_unabhaengig','on') and personal_estimate is not none %}",
+            "  {{ {'date':n[0],'source':r.get('source'),'mode':'independent' if independent else 'anchored','learned':learned,'original':original,'estimate':estimate,'personal':(personal_estimate if independent else anchored)|round(1) if (independent or anchored is not none) else none,'anchored':anchored|round(1) if anchored is not none else none,'delta':delta|round(2),'weight':(w*100)|round(1),'gamma':gamma,'error':(estimate-original)|round(1) if estimate is not none and original is not none else none,'sleep_need':n[23] if n|count>=24 else none} }}",
+            "{% else %}{{ {} }}{% endif %}"
+          ]
         }
       }
     }

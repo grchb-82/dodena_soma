@@ -1,6 +1,6 @@
 # DODENA SOMA
 
-Personal Health & Fitness Assistant for Home Assistant. Initial alpha **0.1.0**, database schema 1. Independent native sidebar application, inspired by DODENA Home Inventory. Garmin Connect, YAZIO and Tanita RD-545 can provide data; the existing fitness integration is not modified.
+Personal Health & Fitness Assistant for Home Assistant. Alpha **0.1.1**, database schema 1. Independent native sidebar application, inspired by DODENA Home Inventory. Garmin Connect, YAZIO and Tanita RD-545 can provide data; the existing fitness integration is not modified.
 
 ## Installation (DE)
 
@@ -32,7 +32,7 @@ Nicht als vollständigen Ersatz der App-Konfiguration einfügen. Wie HI akzeptie
 - Schlafziel, Gewichte, Referenzfenster, Feedback und persönliche Profildaten sind konfigurierbar. Das historische 6-h-Ziel und 8-h-Vergleichsziel sind Modellparameter, keine medizinischen Empfehlungen. Das unabhängige Sleep-Score-Modell wird erst nach bestandener Validierung eingesetzt. Der Mindestwert der Body Battery bleibt 5.
 - Referenzwerte der vorhandenen männlichen RD-545-Konfiguration und Lee-Schätzung nur nach expliziter Wahl dieses Referenzmodells. Kein erfundenes Geburtsdatum oder Ersatzalter. Weitere Referenzgruppen müssen ergänzt und fachlich geprüft werden.
 - Garmin-Aktivitätsdetails für Gehen, Laufen, Yoga, Kraftsport und geplante Trainings (soweit die Quellen sie bereitstellen). YAZIO-Fortschritt und native Verlaufsdiagramme.
-- Eigene MariaDB-Ablage: Schlaf-/Tagesarchive, Tanita-Eingänge, Tagesmodellstände, Zeitreihen, Einstellungen und Uploadstatus. Keine automatische Löschung. Lernfenster bleiben begrenzt. Modellhistorie ist der letzte Stand je Tag; Zeitreihen werden in Fünf-Minuten-Intervallen gespeichert. Diagramme für lange Fenster werden auf Tageswerte reduziert. Fehlende Daten werden nicht als Null gespeichert.
+- Eigene MariaDB-Ablage: Schlaf-/Tagesarchive, Tanita-Eingänge, Tagesmodellstände, Zeitreihen, Einstellungen und Uploadstatus. Keine automatische Löschung. Lernfenster bleiben begrenzt. Modellhistorie ist der letzte Stand je Tag; Zeitreihen werden alle fünf Minuten auf Änderungen geprüft; unveränderte Werte werden nicht erneut gespeichert. Tageszähler und YAZIO erhalten zusätzlich Tagesstützpunkte. Die Diagramme verwenden Zeitstempel, Stufenverläufe und Datenlücken; lange Fenster werden auf Tageswerte reduziert. Fehlende Werte werden als Lücken dargestellt. Änderungen zwischen zwei Abfragen können unbemerkt bleiben.
 - Admin-geschützte WebSocket-API und Sidebar. Native abgeleitete HA-Sensoren sind standardmäßig deaktiviert; in SOMA die Veröffentlichung erlauben und die gewünschten Entitäten im HA-Entitätsregister aktivieren. Dann gelten die HA-Entitätsberechtigungen und Recorder-Aufbewahrung, nicht die SOMA-Admin-Grenze.
 
 ## Tanita
@@ -43,7 +43,25 @@ Unter Einstellungen → Tanita steht der lokale, geheimnisgeschützte POST-Endpu
 {"Date":"2026-01-01T08:00:00+01:00","Weight":75.0,"BodyFat":20.0,"BodyWater":56.0,"BoneMass":3.0,"MuscleMass":57.0,"BMI":23.1,"VisceralFat":7,"MetabolicAge":35,"PhysiqueRating":5,"BasalMetabolism":1700}
 ```
 
-Gewicht und Datum mit Zeitzone sind Pflicht. Identische Eingänge werden nicht doppelt gespeichert, widersprüchliche Messungen mit demselben Zeitstempel abgewiesen. Alternativ native HA-Aktion `dodena_soma.ingest_tanita` mit `measurement`-Objekt. Garmin- und YAZIO-Übertragung sind ausschließlich nach Wahl des Zielkontos und manueller Bestätigung verfügbar. Fehlgeschlagene oder unklare Übertragungen werden nicht automatisch wiederholt; Zielsystem prüfen. Alte Tanita-Helfer werden als Live-Quelle genutzt, solange noch keine neue lokale Messung vorliegt. Die tatsächliche `script.waage_sync`-Implementierung liegt außerhalb von SOMA.
+Gewicht und Datum mit Zeitzone sind Pflicht. Identische Eingänge werden nicht doppelt gespeichert, widersprüchliche Messungen mit demselben Zeitstempel abgewiesen. Alternativ native HA-Aktion `dodena_soma.ingest_tanita` mit `measurement`-Objekt. Garmin- und YAZIO-Übertragung können je Ziel nach Wahl des Kontos separat automatisiert oder manuell ausgelöst werden. Ein eingebauter Upload-Auftrag bleibt über Neustarts erhalten. Alte Tanita-Helfer werden als Live-Quelle genutzt, solange noch keine neue lokale Messung vorliegt. Die tatsächliche `script.waage_sync`-Implementierung liegt außerhalb von SOMA.
+
+### Automatische Synchronisierung
+
+1. Unter Einstellungen → Tanita die Zielentitäten/Konten auswählen und speichern. Garmin erfordert für Uploads genau ein konfiguriertes Garmin-Konto und dessen Gewichts-Entität. YAZIO benötigt eine konkrete Konto-Auswahl.
+2. Unter Synchronisierung die gewünschten Ziele separat aktivieren. Beide Automatiken sind zunächst ausgeschaltet. Nur neu eingehende Tanita-Originalmessungen (Webhook, native HA-Aktion oder manuelle Eingabe) erzeugen automatische Aufträge; bestehende Historie wird nicht nachträglich gesendet. Ein ausgeschaltetes Ziel pausiert seine vorhandenen automatischen Aufträge.
+3. Der Versand erfolgt beim periodischen Lauf (alle fünf Minuten) über die vorhandenen Home-Assistant-Aktionen, mit dem ursprünglichen Messzeitpunkt. Garmin erhält die unterstützten Körperwerte, YAZIO das Gewicht. Die Aktionen der installierten Anbieter müssen kompatibel sein.
+4. Fehlende Zielverfügbarkeit oder eine fehlende Aktion vor dem Versand führen zu begrenzten Wiederholungen mit Wartezeiten von 5 bis 60 Minuten. Unklare Ausgänge nach einem Versandversuch und durch Neustart unterbrochene Aufträge werden nicht automatisch erneut gesendet. „HA-Aktion abgeschlossen“ bedeutet, dass die HA-Aktion zurückgekehrt ist, nicht garantiert, dass der Cloud-Datensatz vorhanden ist.
+5. In der Auftragsliste unklare Übertragungen nach Prüfung des Zielsystems bestätigen, ausdrücklich erneut versuchen oder abbrechen. Ein Kontowechsel darf keinen bestehenden Auftrag automatisch an ein anderes Konto leiten.
+
+Nach der Umstellung des Waagen-Clients eine echte Messung in SOMA und in den gewünschten Zielsystemen verifizieren. Den bisherigen Python-Server erst danach außer Betrieb nehmen; keine parallelen Upload-Wege für dieselbe Messung betreiben.
+
+## Upgrade von 0.1.0
+
+- MariaDB und HA-Konfiguration sichern, geänderte Dateien in das bestehende Repository übernehmen (Patch-ZIP ist keine Neuinstallation), anschließend die Integration aktualisieren und Home Assistant neu starten.
+- Modellformeln sind direkt in den JSON-Ressourcen gebündelt; die bisherige separate Template-Ablage ist nicht mehr zum Betrieb erforderlich. Die Installation prüft ihre erforderlichen Ressourcen vor dem Start.
+- Unter Einstellungen → Datenbankbereinigung eine Vorschau für alte Polling-Datensätze berechnen. Erst nach geprüfter Sicherung bestätigen. Pro Durchlauf werden höchstens 5.000 redundante Punkte bereinigt, ggf. erneut Vorschau und Bereinigung ausführen. Die Bereinigung beschränkt sich auf vor dem Upgrade erfasste, gleichwertige Fünf-Minuten-Punkte mit identischen Nachbarn innerhalb eines Kalendertags. Randpunkte, Tagesgrenzen, Änderungen und gespeicherte Originalmessungen bleiben erhalten. Bei alten gleichwertigen Helferwerten ohne Originalmessung ist nicht rückwirkend erkennbar, ob tatsächlich erneut gemessen wurde.
+- Es findet keine automatische Löschung statt. Der belegte Speicherplatz der MariaDB-Dateien muss durch Löschungen nicht sofort kleiner werden.
+- Zielkonten prüfen und die gewünschte Synchronisierung ausdrücklich aktivieren. Die Anzeige älterer Verlaufsdaten wird als beobachteter Zustandsverlauf interpretiert; frühere, nicht erfasste Lücken lassen sich nicht rekonstruieren.
 
 ## Storage / backups
 
@@ -51,7 +69,7 @@ Schema 1: `soma_schema`, `soma_settings`, `soma_records`, `soma_samples`. Datums
 
 ## Alpha scope
 
-German panel; German/English config-flow translations. The bundled original Jinja model expressions are executed by a restricted local state adapter, rather than a full Python formula rewrite. No arbitrary user templates. The panel is not Lovelace and does not require ApexCharts/Mushroom. It presents the reference dashboard features, but chart styling and Markdown formatting are not pixel-identical. Dedicated long-term history migration from Recorder, additional profile reference groups, automated retry/reconciliation of external uploads, full activity history and advanced training planning are future work. The current model is a wellness estimate, not medical diagnosis. Source integrations and their API availability can change.
+German panel; German/English config-flow translations. The bundled original Jinja model expressions are executed by a restricted local state adapter, rather than a full Python formula rewrite. No arbitrary user templates. The panel is not Lovelace and does not require ApexCharts/Mushroom. It presents the reference dashboard features, but chart styling and Markdown formatting are not pixel-identical. Dedicated long-term history migration from Recorder, additional profile reference groups, remote delivery verification, full activity history and advanced training planning are future work. The current model is a wellness estimate, not medical diagnosis. Source integrations and their API availability can change.
 
 ## Sources
 

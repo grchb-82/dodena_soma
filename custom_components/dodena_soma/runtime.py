@@ -6,11 +6,14 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.util import dt as dt_util
 from . import database as db, body
-from .const import DOMAIN
+from .const import DOMAIN, VERSION
 from .model_engine import State, ModelEngine, number
 from .model_io import load
 from .settings import defaults, validate, check_windows, ENTITY
 from .sources import normalize, formatted
+from .sampling import changes
+from .maintenance import initialize_boundary
+from .synchronization import DeliveryQueue
 
 _LOGGER=logging.getLogger(__name__)
 SIGNAL=DOMAIN+'_update'
@@ -18,12 +21,15 @@ ARCHIVES={'night':'sensor.fitness_schlafarchiv','day':'sensor.fitness_recovery_t
 EXTREMA=('sensor.fitness_bb_tagesminimum','sensor.fitness_bb_tagesmaximum')
 
 class Runtime:
-    def __init__(self,hass,entry,engine):
+    def __init__(self,hass,entry,engine,sample_ids):
         self.hass=hass;self.entry=entry;self.engine=engine;self.lock=asyncio.Lock();self.model=ModelEngine();self.values={};self.settings=defaults();self.mapping={};self.errors=[];self.last_success=None;self.closed=False;self.calendar=[];self.activity_ids=[]
+        self.sample_ids=sample_ids
+        self.sync=DeliveryQueue(self)
 
     async def run(self,fn,*args):return await self.hass.async_add_executor_job(fn,*args)
 
     async def start(self):
+        await self.run(initialize_boundary,self.engine)
         data=await self.run(db.read_settings,self.engine)
         self.settings.update(data.get('settings',{}));self.mapping=data.get('mapping',{});self.activity_entry=data.get('activity_entry','')
         await self.refresh()
@@ -62,20 +68,29 @@ class Runtime:
             for row in values.get(key,State()).attributes.get('rows',[]):
                 if old[kind].get(row[0])!=row:rows.append((kind,row[0],row))
         extrema={k:number(values.get(k,State()).state) for k in EXTREMA}
-        rows.append(('extrema',now.date().isoformat(),extrema))
+        if not ext or ext[-1]!=(now.date().isoformat(),extrema):
+            rows.append(('extrema',now.date().isoformat(),extrema))
         # Save immutable raw archives and current model version/results; no age-based deletion.
         for key in ('sensor.fitness_garmin_kalibrierung','sensor.fitness_garmin_vergleich','sensor.fitness_recovery_auswertung','sensor.fitness_bb_modell'):
             payload=values.get(key,State()).attributes
-            if payload:rows.append(('model',now.date().isoformat()+':'+key,{'version':'V5.6/0.1.0','result':payload}))
+            if payload:
+                record_key=now.date().isoformat()+':'+key
+                record={'version':'V5.6/'+VERSION,'result':payload}
+                if db.get_record(self.engine,'model',record_key)!=record:
+                    rows.append(('model',record_key,record))
         db.write_records(self.engine,rows)
-        sample=[]
-        for k,s in values.items():
-            v=number(s.state)
-            if v is not None and (k.startswith('sensor.') or k.startswith('input_number.tanita_')) and k in SAMPLE_IDS:
-                sample.append((k,v,str(s.attributes.get('unit_of_measurement') or '')[:32]))
-        stamp=now.astimezone(timezone.utc).replace(tzinfo=None,second=0,microsecond=0,minute=now.astimezone(timezone.utc).minute//5*5)
-        db.write_samples(self.engine,stamp,sample)
-        # Preserve daily raw nutrition and activity totals via timestamped samples.
+        previous=db.latest_samples(self.engine)
+        sample={}
+        for k in self.sample_ids:
+            if not (k.startswith('sensor.') or k.startswith('input_number.tanita_')):
+                continue
+            if measurements and k.startswith('input_number.tanita_'):
+                continue  # raw body history is read at its original timestamp
+            state=values.get(k,State())
+            v=number(state.state)
+            if v is not None or k in previous:
+                sample[k]=(v,str(state.attributes.get('unit_of_measurement') or '')[:32])
+        db.write_sparse_samples(self.engine,changes(now,previous,sample))
         return values,ctx,list(self.model.errors)
 
     async def refresh(self,night_trigger='automatic',day_trigger=None,event=None):
@@ -113,6 +128,7 @@ class Runtime:
     async def configure(self,key,value):
         async with self.lock:
             new={**self.settings,key:validate(key,value)};check_windows(new)
+            self.sync.validate_settings(new,self.settings)
             await self.run(db.save_settings,self.engine,{'settings':new,'mapping':self.mapping,'activity_entry':self.activity_entry});self.settings=new
             await self.refresh_locked('startup')
 
@@ -131,11 +147,15 @@ class Runtime:
     async def ingest(self,data):
         item=body.validate(data,dt_util.now())
         async with self.lock:
-            # Timestamp-keyed idempotent import; correction requires explicit data editing outside this alpha.
-            previous=await self.run(db.get_record,self.engine,'body',item['Date'])
-            if previous is not None and previous!=item:raise ValueError('Messdatum bereits mit anderen Werten gespeichert.')
-            if previous is None:await self.run(db.write_records,self.engine,[('body',item['Date'],item)],False)
-            await self.refresh_locked('startup')
+            if self.closed:raise ValueError('SOMA wird beendet.')
+            await self.run(db.store_measurement,self.engine,item,self.sync.jobs_for(item))
+            # The measurement and jobs are already committed. A failed
+            # display refresh must not cause the sender to repeat ingestion.
+            try:
+                await self.refresh_locked('startup')
+            except Exception:
+                self.last_success=None
+                _LOGGER.warning('SOMA measurement stored; display refresh unavailable')
         return item['Date']
 
     async def import_legacy(self):
@@ -203,4 +223,3 @@ class Runtime:
     async def close(self):
         async with self.lock:self.closed=True;await self.run(self.engine.dispose)
 
-SAMPLE_IDS=set(load('sources'))|{s['default_entity_id'] for i in range(16) for s in load(f'group_{i:02}')['sensor']}|{'sensor.fitness_'+x for x in ('fettmasse','fettfreie_masse','muskelmasse','knochenmasse','muskelanteil')}

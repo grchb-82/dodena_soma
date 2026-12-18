@@ -1,7 +1,7 @@
-feat: introduce DODENA SOMA personal health and fitness assistant
+fix: harden SOMA setup, storage and Tanita synchronization
 
-- Add a native Home Assistant sidebar panel and dedicated MariaDB storage.
-- Integrate Fitness V5.6 models, personal profiles, learning references and archive migration.
-- Connect Garmin, YAZIO and Tanita data sources with explicit synchronization controls.
-- Provide fitness, activity, sleep, recovery, body composition and nutrition views.
-- Add configurable source mappings, optional HA sensors and archive export.
+- Bundle and validate model resources outside the event loop.
+- Record changed values, preserve daily observations and render sparse history.
+- Provide preview-based cleanup of redundant legacy polling records.
+- Add independent Garmin and YAZIO delivery queues with original timestamps.
+- Persist delivery state, bound pre-dispatch retries and support manual reconciliation.
