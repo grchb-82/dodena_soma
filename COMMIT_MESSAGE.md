@@ -1,11 +1,11 @@
 # Commit title
 
-fix: harden SOMA setup, storage and Tanita synchronization
+feat: add isolated multi-user profiles to SOMA
 
 ## Commit note
 
-- Bundle and validate model resources outside the event loop.
-- Record changed values, preserve daily observations and render sparse history.
-- Provide preview-based cleanup of redundant legacy polling records.
-- Add independent Garmin and YAZIO delivery queues with original timestamps.
-- Persist delivery state, bound pre-dispatch retries and support manual reconciliation.
+- Migrate MariaDB to profile-scoped settings, archives, samples and delivery jobs.
+- Link profiles to Home Assistant users with server-side access control.
+- Isolate data sources, Garmin and YAZIO destinations, Tanita webhooks and exports.
+- Add profile switching, administrator-managed assignments and source availability indicators.
+- Protect delivery routing and private health data across profiles.

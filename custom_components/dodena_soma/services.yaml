@@ -1,8 +1,13 @@
 ingest_tanita:
   name: Import Tanita measurement
-  description: Store a timestamped Tanita JSON measurement locally without uploading it.
+  description: Store a timestamped Tanita measurement in an authorized SOMA profile; its configured delivery policy applies.
   fields:
     measurement:
       required: true
       selector:
         object:
+    profile_id:
+      description: SOMA profile ID. Required when multiple profiles exist; optional only in a single-profile installation.
+      required: false
+      selector:
+        text:

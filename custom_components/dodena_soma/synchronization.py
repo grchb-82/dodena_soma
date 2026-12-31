@@ -34,21 +34,28 @@ class DeliveryQueue:
 
     def destination(self, target, settings):
         """Freeze destination identity; never fall back to another account."""
+        if self.runtime.hub.conflicts(self.runtime,settings=settings):
+            raise ValueError('Datenquellenkonflikt.')
         value = settings[target_setting(target)]
         domain = 'garmin_connect' if target == 'garmin' else 'yazio'
         entries = self.hass.config_entries.async_entries(domain)
         if target == 'garmin':
-            # Older provider versions may ignore entity_id. Fail closed if
-            # multiple accounts are configured until routing is verified live.
+            # Older provider versions ignored or rejected entity_id. Only
+            # use multi-account routing with the documented 3.0.3+ series.
             rec = er.async_get(self.hass).async_get(value)
             state = self.hass.states.get(value)
             if (not rec or rec.platform != domain or not state
                     or state.attributes.get('device_class') != 'weight'
-                    or len(entries) != 1 or rec.config_entry_id != entries[0].entry_id):
-                raise ValueError('Garmin: genau ein Konto und dessen Gewichts-Entität erforderlich.')
+                    or rec.config_entry_id not in {e.entry_id for e in entries}):
+                raise ValueError('Gewichts-Entität eines Garmin-Kontos erforderlich.')
+            if len(entries)>1 and not self.runtime.hub.garmin_multi_upload:
+                raise ValueError('Garmin-Mehrkontenversand erfordert eine unterstützte Version ab 3.0.3.')
             return {'entity':value,'account':rec.config_entry_id}
         if value not in {e.entry_id for e in entries}:
             raise ValueError('YAZIO-Konto auswählen.')
+        # No verified multi-account write contract was available for YAZIO.
+        if len(entries)>1:
+            raise ValueError('YAZIO-Mehrkontenversand ist noch nicht freigegeben.')
         return {'account':value}
 
     def validate_settings(self, settings, old=None):
@@ -121,6 +128,15 @@ class DeliveryQueue:
             return
         job.update(status='sending',reason='',attempts=job.get('attempts',0)+1)
         await self.save(key,job)
+        # Entity registration or provider entry state may have changed while
+        # the sending marker was persisted. Recheck before any external call.
+        try:
+            if self.destination(target,self.runtime.settings)!=dest:
+                raise ValueError('Destination changed')
+        except ValueError:
+            job.update(status='review',reason='destination_changed')
+            await self.save(key,job)
+            return
         try:
             await self.hass.services.async_call(domain,service,data,blocking=True)
         except Exception:

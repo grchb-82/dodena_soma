@@ -51,7 +51,7 @@ def preload():
     """Called in the executor before creating runtime or forwarding platforms."""
     for name in RESOURCES:
         load(name)
-    for name in ('panel-v011.js', 'ui.js', 'style.js'):
+    for name in ('panel-v012.js', 'ui.js', 'style.js'):
         if not (ROOT.parent / 'frontend' / name).is_file():
             raise ModelResourceError(f'SOMA resource missing: frontend/{name}')
     ids = [s['default_entity_id'] for name in GROUPS for s in load(name)['sensor']]
